@@ -1,10 +1,13 @@
 package uk.ac.ntu.eprms.ui;
 
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 /**
@@ -62,12 +65,19 @@ public final class MainController {
 
         Label status = new Label();
         status.textProperty().bind(workspace.status);
-        status.getStyleClass().add("status-bar");
         status.setMaxWidth(Double.MAX_VALUE);
-        status.setPadding(new Insets(6, 12, 6, 12));
+        HBox.setHgrow(status, Priority.ALWAYS);
+
+        Button save = new Button("Save");
+        save.setOnAction(event -> workspace.saveInBackground());
+
+        HBox statusBar = new HBox(12, status, save);
+        statusBar.setAlignment(Pos.CENTER_LEFT);
+        statusBar.getStyleClass().add("status-bar");
+        statusBar.setPadding(new Insets(6, 12, 6, 12));
 
         root.setLeft(side);
-        root.setBottom(status);
+        root.setBottom(statusBar);
         show(projects.getRoot(), projectsButton, projects::refresh);
     }
 

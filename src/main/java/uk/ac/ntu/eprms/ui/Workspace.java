@@ -21,17 +21,22 @@ final class Workspace {
     final TaskService taskService;
     final StatisticsService statistics;
     final DependencyService dependencies;
+    final String persistenceLabel;
     final ObservableList<Project> projects = FXCollections.observableArrayList();
     final ObservableList<TeamMember> members = FXCollections.observableArrayList();
     final StringProperty status = new SimpleStringProperty("Ready");
     final StringProperty windowTitle = new SimpleStringProperty("EPRMS");
 
     Workspace(EprmsService eprms, TaskService taskService,
-              StatisticsService statistics, DependencyService dependencies) {
+              StatisticsService statistics, DependencyService dependencies,
+              String persistenceLabel) {
         this.eprms = eprms;
         this.taskService = taskService;
         this.statistics = statistics;
         this.dependencies = dependencies;
+        this.persistenceLabel = persistenceLabel == null || persistenceLabel.isBlank()
+                ? "JSON files" : persistenceLabel;
+        status.set(withStorage("Ready"));
     }
 
     void refreshFromService() {
@@ -40,7 +45,7 @@ final class Workspace {
     }
 
     void loadInBackground(Runnable afterSuccess) {
-        status.set("Loading...");
+        status.set(withStorage("Loading..."));
         javafx.concurrent.Task<Void> task = new javafx.concurrent.Task<>() {
             @Override
             protected Void call() {
@@ -50,13 +55,13 @@ final class Workspace {
         };
         task.setOnSucceeded(event -> {
             refreshFromService();
-            status.set("Loaded");
+            status.set(withStorage("Loaded"));
             if (afterSuccess != null) {
                 afterSuccess.run();
             }
         });
         task.setOnFailed(event -> {
-            status.set("Load failed");
+            status.set(withStorage("Load failed"));
             eprms.logFailure("Load failed", task.getException());
             Dialogs.warn(null, "Load failed",
                     "Saved data could not be read. The window will start empty.");
@@ -65,7 +70,7 @@ final class Workspace {
     }
 
     void saveInBackground() {
-        status.set("Saving...");
+        status.set(withStorage("Saving..."));
         javafx.concurrent.Task<Void> task = new javafx.concurrent.Task<>() {
             @Override
             protected Void call() {
@@ -73,14 +78,18 @@ final class Workspace {
                 return null;
             }
         };
-        task.setOnSucceeded(event -> status.set("Saved"));
+        task.setOnSucceeded(event -> status.set(withStorage("Saved")));
         task.setOnFailed(event -> {
-            status.set("Save failed");
+            status.set(withStorage("Save failed"));
             eprms.logFailure("Save failed", task.getException());
             Dialogs.warn(null, "Save failed",
                     "The latest change could not be stored. Check that the data folder is writable.");
         });
         start(task, "eprms-save");
+    }
+
+    private String withStorage(String message) {
+        return message + "  ·  Storage: " + persistenceLabel;
     }
 
     private static void start(javafx.concurrent.Task<?> task, String name) {

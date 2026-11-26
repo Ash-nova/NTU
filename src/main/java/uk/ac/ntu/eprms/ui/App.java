@@ -37,7 +37,8 @@ public class App extends Application {
                 new EprmsService(factory.projects(), factory.members()),
                 new TaskService(),
                 new StatisticsService(),
-                new DependencyService());
+                new DependencyService(),
+                factory.modeLabel());
         MainController main = new MainController(workspace);
 
         Scene scene = new Scene(main.getRoot(), 1100, 720);

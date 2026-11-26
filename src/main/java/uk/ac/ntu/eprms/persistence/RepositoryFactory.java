@@ -75,6 +75,15 @@ public final class RepositoryFactory {
     }
 
     /**
+     * Short label for the status bar, for example {@code JSON files} or {@code JPA (H2)}.
+     *
+     * @return never null
+     */
+    public String modeLabel() {
+        return usesJpa() ? "JPA (H2)" : "JSON files";
+    }
+
+    /**
      * @return the project store for the chosen mode
      */
     public ProjectRepository projects() {
