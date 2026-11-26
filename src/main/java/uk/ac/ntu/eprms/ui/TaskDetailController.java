@@ -54,6 +54,7 @@ public final class TaskDetailController {
     private final TableView<Task> table = new TableView<>();
     private final TextField search = new TextField();
     private final ComboBox<String> statusFilter = new ComboBox<>();
+    private final ComboBox<String> typeFilter = new ComboBox<>();
     private final ComboBox<String> priorityFilter = new ComboBox<>();
     private final ComboBox<String> memberFilter = new ComboBox<>();
     private final ComboBox<String> sortChoice = new ComboBox<>();
@@ -89,6 +90,10 @@ public final class TaskDetailController {
         statusFilter.setValue("All statuses");
         statusFilter.setOnAction(event -> refreshTable());
 
+        typeFilter.getItems().addAll("All types", "Feature", "Bug");
+        typeFilter.setValue("All types");
+        typeFilter.setOnAction(event -> refreshTable());
+
         priorityFilter.getItems().addAll("All priorities", "1", "2", "3", "4", "5");
         priorityFilter.setValue("All priorities");
         priorityFilter.setOnAction(event -> refreshTable());
@@ -111,7 +116,8 @@ public final class TaskDetailController {
         edit.setOnAction(event -> editTask(table.getSelectionModel().getSelectedItem()));
         delete.setOnAction(event -> deleteSelected());
 
-        HBox filters = new HBox(8, search, statusFilter, priorityFilter, memberFilter, sortChoice, sortOrder);
+        HBox filters = new HBox(8, search, statusFilter, typeFilter, priorityFilter,
+                memberFilter, sortChoice, sortOrder);
         filters.getStyleClass().add("toolbar");
         HBox.setHgrow(search, Priority.ALWAYS);
         HBox actions = new HBox(8, add, edit, delete);
@@ -134,7 +140,7 @@ public final class TaskDetailController {
         table.getColumns().add(column("Type", Task::getTypeName));
         table.getColumns().add(priorityColumn());
         table.getColumns().add(column("Due", task -> task.getDueDate() == null ? "" : DATES.format(task.getDueDate())));
-        table.getColumns().add(column("Status", task -> labelFor(task.getStatus())));
+        table.getColumns().add(column("Status", task -> Labels.status(task.getStatus())));
         table.getColumns().add(column("Assignee", this::assigneeName));
         table.getColumns().add(column("Depends on", this::dependencySummary));
         table.setRowFactory(view -> new TableRow<>() {
@@ -214,6 +220,7 @@ public final class TaskDetailController {
         List<Task> tasks = project.getTasks();
         tasks = workspace.taskService.searchByTitle(tasks, search.getText());
         tasks = workspace.taskService.filterByStatus(tasks, selectedStatus());
+        tasks = filterByType(tasks);
         if (selectedPriority() != null) {
             tasks = workspace.taskService.filterByPriority(tasks, selectedPriority());
         }
@@ -300,12 +307,18 @@ public final class TaskDetailController {
         return String.join(", ", titles);
     }
 
-    private static String labelFor(TaskStatus status) {
-        return switch (status) {
-            case TO_DO -> "To do";
-            case IN_PROGRESS -> "In progress";
-            case DONE -> "Done";
-        };
+    private List<Task> filterByType(List<Task> tasks) {
+        String selected = typeFilter.getValue();
+        if (selected == null || selected.startsWith("All")) {
+            return tasks;
+        }
+        List<Task> matched = new ArrayList<>();
+        for (Task task : tasks) {
+            if (selected.equals(task.getTypeName())) {
+                matched.add(task);
+            }
+        }
+        return matched;
     }
 
     private static List<Task> reverseCopy(List<Task> tasks) {
@@ -347,6 +360,8 @@ public final class TaskDetailController {
         TextField area = new TextField(existing instanceof FeatureTask feature ? feature.getFeatureArea() : "");
         ComboBox<Severity> severity = new ComboBox<>();
         severity.getItems().addAll(Severity.values());
+        severity.setButtonCell(severityCell());
+        severity.setCellFactory(list -> severityCell());
         severity.setValue(existing instanceof BugTask bug ? bug.getSeverity() : Severity.MEDIUM);
 
         int startingPriority = existing == null ? 3 : existing.getPriority();
@@ -357,6 +372,8 @@ public final class TaskDetailController {
         DatePicker due = new DatePicker(existing == null ? LocalDate.now().plusDays(7) : existing.getDueDate());
         ComboBox<TaskStatus> status = new ComboBox<>();
         status.getItems().addAll(TaskStatus.values());
+        status.setButtonCell(statusCell());
+        status.setCellFactory(list -> statusCell());
         status.setValue(existing == null ? TaskStatus.TO_DO : existing.getStatus());
 
         ComboBox<TeamMember> assignee = new ComboBox<>();
@@ -501,6 +518,26 @@ public final class TaskDetailController {
                 } else {
                     setText(member.getName());
                 }
+            }
+        };
+    }
+
+    private static javafx.scene.control.ListCell<TaskStatus> statusCell() {
+        return new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(TaskStatus value, boolean emptyCell) {
+                super.updateItem(value, emptyCell);
+                setText(emptyCell ? null : Labels.status(value));
+            }
+        };
+    }
+
+    private static javafx.scene.control.ListCell<Severity> severityCell() {
+        return new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(Severity value, boolean emptyCell) {
+                super.updateItem(value, emptyCell);
+                setText(emptyCell ? null : Labels.severity(value));
             }
         };
     }

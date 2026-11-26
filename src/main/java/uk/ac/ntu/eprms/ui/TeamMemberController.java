@@ -115,7 +115,7 @@ public final class TeamMemberController {
             return;
         }
         for (Task task : tasks) {
-            assigned.getItems().add(task.getTitle() + "  ·  " + task.getStatus()
+            assigned.getItems().add(task.getTitle() + "  ·  " + Labels.status(task.getStatus())
                     + "  ·  due " + task.getDueDate());
         }
     }

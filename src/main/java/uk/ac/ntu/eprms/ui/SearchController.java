@@ -114,7 +114,7 @@ public final class SearchController {
         table.getColumns().add(textColumn("Priority", row -> Integer.toString(row.task.getPriority())));
         table.getColumns().add(textColumn("Due", row -> row.task.getDueDate() == null
                 ? "" : DATES.format(row.task.getDueDate())));
-        table.getColumns().add(textColumn("Status", row -> labelFor(row.task.getStatus())));
+        table.getColumns().add(textColumn("Status", row -> Labels.status(row.task.getStatus())));
         table.getColumns().add(textColumn("Assignee", this::assigneeName));
         table.setRowFactory(view -> new TableRow<>() {
             @Override
@@ -256,14 +256,6 @@ public final class SearchController {
     private String assigneeName(Row row) {
         TeamMember member = workspace.eprms.findMember(row.task.getAssigneeId());
         return member == null ? "Unassigned" : member.getName();
-    }
-
-    private static String labelFor(TaskStatus status) {
-        return switch (status) {
-            case TO_DO -> "To do";
-            case IN_PROGRESS -> "In progress";
-            case DONE -> "Done";
-        };
     }
 
     private static final class Row {
