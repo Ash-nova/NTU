@@ -71,6 +71,22 @@ class TaskServiceTest {
     }
 
     @Test
+    @DisplayName("A null status filter returns every task")
+    void nullStatusFilterReturnsAll() {
+        List<Task> tasks = List.of(design, crash, report);
+
+        assertEquals(tasks, service.filterByStatus(tasks, null));
+    }
+
+    @Test
+    @DisplayName("A null search query returns every task")
+    void nullSearchReturnsAll() {
+        List<Task> tasks = List.of(design, crash);
+
+        assertEquals(tasks, service.searchByTitle(tasks, null));
+    }
+
+    @Test
     @DisplayName("Priority filter keeps one priority")
     void filterByPriority() {
         assertEquals(List.of(crash), service.filterByPriority(List.of(design, crash, report), 5));

@@ -131,4 +131,45 @@ class DomainTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new TeamMember("Ada", "not-an-email", "Developer"));
     }
+
+    @Test
+    @DisplayName("A past due date is overdue until the task is done")
+    void overdueUntilDone() {
+        FeatureTask task = new FeatureTask("Late", 2, LocalDate.now().minusDays(1), "UI");
+
+        assertTrue(task.isOverdue());
+        task.setStatus(TaskStatus.DONE);
+        assertFalse(task.isOverdue());
+    }
+
+    @Test
+    @DisplayName("A future due date is not overdue")
+    void futureDueDateIsNotOverdue() {
+        FeatureTask task = new FeatureTask("Soon", 2, LocalDate.now().plusDays(3), "UI");
+
+        assertFalse(task.isOverdue());
+    }
+
+    @Test
+    @DisplayName("Dependency ids returned by a task cannot be changed from outside")
+    void dependsOnIsUnmodifiable() {
+        FeatureTask task = new FeatureTask("Build", 2, LocalDate.now(), "API");
+        UUID other = UUID.randomUUID();
+        task.setDependsOn(Set.of(other));
+
+        assertThrows(UnsupportedOperationException.class,
+                () -> task.getDependsOn().add(UUID.randomUUID()));
+        assertEquals(Set.of(other), task.getDependsOn());
+    }
+
+    @Test
+    @DisplayName("Clearing dependencies with null leaves an empty set")
+    void nullDependsOnClearsSet() {
+        FeatureTask task = new FeatureTask("Build", 2, LocalDate.now(), "API");
+        task.setDependsOn(Set.of(UUID.randomUUID()));
+
+        task.setDependsOn(null);
+
+        assertTrue(task.getDependsOn().isEmpty());
+    }
 }
