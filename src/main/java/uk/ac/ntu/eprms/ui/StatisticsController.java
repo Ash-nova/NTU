@@ -59,8 +59,18 @@ public final class StatisticsController {
 
         content.getChildren().add(new Label("Completion"));
         for (Project project : projects) {
+            int total = project.getTasks().size();
+            long done = project.getTasks().stream()
+                    .filter(task -> task.getStatus() == TaskStatus.DONE)
+                    .count();
             double percent = workspace.statistics.completionPercentage(project);
-            Label name = new Label(project.getName() + "  —  " + Math.round(percent) + "%");
+            String detail = total == 0
+                    ? "no tasks yet"
+                    : Math.round(percent) + "%  (" + done + "/" + total + " done)";
+            Label name = new Label(project.getName() + "  —  " + detail);
+            if (total == 0) {
+                name.getStyleClass().add("hint");
+            }
             ProgressBar bar = new ProgressBar(percent / 100.0);
             bar.setMaxWidth(Double.MAX_VALUE);
             content.getChildren().addAll(name, bar);
