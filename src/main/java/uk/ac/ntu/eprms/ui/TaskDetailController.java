@@ -20,6 +20,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -136,7 +137,7 @@ public final class TaskDetailController {
 
     private void configureTable() {
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
-        table.getColumns().add(column("Title", task -> task.getTitle()));
+        table.getColumns().add(titleColumn());
         table.getColumns().add(column("Type", Task::getTypeName));
         table.getColumns().add(priorityColumn());
         table.getColumns().add(column("Due", task -> task.getDueDate() == null ? "" : DATES.format(task.getDueDate())));
@@ -159,6 +160,24 @@ public final class TaskDetailController {
             }
         });
         table.setPlaceholder(new Label("No tasks match the current filters."));
+    }
+
+    private TableColumn<Task, String> titleColumn() {
+        TableColumn<Task, String> column = column("Title", Task::getTitle);
+        column.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean emptyCell) {
+                super.updateItem(item, emptyCell);
+                if (emptyCell || item == null) {
+                    setText(null);
+                    setTooltip(null);
+                    return;
+                }
+                setText(item);
+                setTooltip(new Tooltip(item));
+            }
+        });
+        return column;
     }
 
     private TableColumn<Task, String> column(String title, java.util.function.Function<Task, String> value) {
