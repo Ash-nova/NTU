@@ -50,6 +50,8 @@ public final class TeamMemberController {
                     .filter(member -> member.getId().equals(selectedId))
                     .findFirst()
                     .ifPresent(member -> table.getSelectionModel().select(member));
+        } else if (!workspace.members.isEmpty()) {
+            table.getSelectionModel().selectFirst();
         }
         showAssigned(table.getSelectionModel().getSelectedItem());
         table.refresh();
