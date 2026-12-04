@@ -15,6 +15,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import uk.ac.ntu.eprms.domain.Project;
 import uk.ac.ntu.eprms.domain.Task;
 import uk.ac.ntu.eprms.domain.TeamMember;
 
@@ -117,9 +118,19 @@ public final class TeamMemberController {
             return;
         }
         for (Task task : tasks) {
-            assigned.getItems().add(task.getTitle() + "  ·  " + Labels.status(task.getStatus())
+            assigned.getItems().add(task.getTitle() + "  ·  " + projectName(task)
+                    + "  ·  " + Labels.status(task.getStatus())
                     + "  ·  due " + task.getDueDate());
         }
+    }
+
+    private String projectName(Task task) {
+        for (Project project : workspace.projects) {
+            if (project.findTask(task.getId()) != null) {
+                return project.getName();
+            }
+        }
+        return "Unknown project";
     }
 
     private void deleteSelected() {
