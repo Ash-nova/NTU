@@ -139,7 +139,16 @@ public final class SearchController {
                 }
             }
         });
-        table.setPlaceholder(new Label("No tasks match the current search."));
+        table.setOnMouseClicked(event -> {
+            if (event.getClickCount() == 2) {
+                Row row = table.getSelectionModel().getSelectedItem();
+                if (row != null) {
+                    workspace.openProjectRequest.set(row.project.getId());
+                }
+            }
+        });
+        table.setPlaceholder(new Label("No tasks match the current search. Double-click a row to open its project."));
+        summary.setText("Double-click a result to open that project.");
     }
 
     private TableColumn<Row, String> textColumn(String title, java.util.function.Function<Row, String> value) {

@@ -1,5 +1,7 @@
 package uk.ac.ntu.eprms.ui;
 
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
@@ -10,6 +12,8 @@ import uk.ac.ntu.eprms.service.DependencyService;
 import uk.ac.ntu.eprms.service.EprmsService;
 import uk.ac.ntu.eprms.service.StatisticsService;
 import uk.ac.ntu.eprms.service.TaskService;
+
+import java.util.UUID;
 
 /**
  * Shared application state for the window. Screens read the observable lists
@@ -26,6 +30,8 @@ final class Workspace {
     final ObservableList<TeamMember> members = FXCollections.observableArrayList();
     final StringProperty status = new SimpleStringProperty("Ready");
     final StringProperty windowTitle = new SimpleStringProperty("EPRMS");
+    /** Set by Search (and similar screens) to ask Projects to open a project. */
+    final ObjectProperty<UUID> openProjectRequest = new SimpleObjectProperty<>();
 
     Workspace(EprmsService eprms, TaskService taskService,
               StatisticsService statistics, DependencyService dependencies,

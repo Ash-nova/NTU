@@ -52,6 +52,21 @@ public final class ProjectListController {
         tasks.show(projects.getSelectionModel().getSelectedItem());
     }
 
+    /**
+     * Selects the project with this id after the list has been refreshed.
+     *
+     * @param projectId project to open; ignored when null or missing
+     */
+    public void selectProject(UUID projectId) {
+        if (projectId == null) {
+            return;
+        }
+        workspace.projects.stream()
+                .filter(project -> project.getId().equals(projectId))
+                .findFirst()
+                .ifPresent(project -> projects.getSelectionModel().select(project));
+    }
+
     private void build() {
         projects.setItems(workspace.projects);
         projects.getSelectionModel().selectedItemProperty().addListener((obs, old, value) -> {

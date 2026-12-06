@@ -78,6 +78,15 @@ public final class MainController {
 
         root.setLeft(side);
         root.setBottom(statusBar);
+        workspace.openProjectRequest.addListener((obs, oldId, projectId) -> {
+            if (projectId != null) {
+                show(projects.getRoot(), projectsButton, () -> {
+                    projects.refresh();
+                    projects.selectProject(projectId);
+                });
+                workspace.openProjectRequest.set(null);
+            }
+        });
         show(projects.getRoot(), projectsButton, projects::refresh);
     }
 
