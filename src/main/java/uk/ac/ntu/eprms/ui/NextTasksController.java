@@ -2,6 +2,7 @@ package uk.ac.ntu.eprms.ui;
 
 import javafx.geometry.Insets;
 import javafx.scene.Parent;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.RadioButton;
@@ -29,6 +30,7 @@ public final class NextTasksController {
     private final Workspace workspace;
     private final ListView<String> list = new ListView<>();
     private final Label note = new Label();
+    private final ComboBox<String> projectFilter = new ComboBox<>();
     private final ToggleGroup group = new ToggleGroup();
     private final RadioButton byDate = new RadioButton("By due date");
     private final RadioButton byPriority = new RadioButton("By priority");
@@ -42,14 +44,18 @@ public final class NextTasksController {
         byDependency.setToggleGroup(group);
         byDate.setSelected(true);
         group.selectedToggleProperty().addListener((obs, old, value) -> refresh());
+        projectFilter.setOnAction(event -> refresh());
 
         Label heading = new Label("What to do next");
         heading.getStyleClass().add("section-title");
         note.getStyleClass().add("hint");
+        Label projectLabel = new Label("Project");
+        HBox projectRow = new HBox(8, projectLabel, projectFilter);
+        projectRow.getStyleClass().add("toolbar");
         HBox toggles = new HBox(16, byDate, byPriority, byDependency);
         list.setPlaceholder(new Label("No open tasks."));
         VBox.setVgrow(list, Priority.ALWAYS);
-        root.getChildren().addAll(heading, toggles, note, list);
+        root.getChildren().addAll(heading, projectRow, toggles, note, list);
         root.setPadding(new Insets(8));
         root.getStyleClass().add("content");
     }
@@ -59,18 +65,54 @@ public final class NextTasksController {
     }
 
     public void refresh() {
-        List<Task> all = workspace.eprms.allTasks();
+        refreshProjectFilter();
+        List<Task> scoped = tasksForSelectedProject();
         list.getItems().clear();
         if (byDependency.isSelected()) {
-            showDependencyOrder(all);
+            showDependencyOrder(scoped);
             return;
         }
         PrioritisationStrategy strategy = byPriority.isSelected()
                 ? new HighestPriorityStrategy()
                 : new EarliestDueDateStrategy();
-        List<Task> ranked = workspace.taskService.getNextTasks(all, strategy);
-        note.setText("Completed tasks are hidden. " + ranked.size() + " open task(s).");
+        List<Task> ranked = workspace.taskService.getNextTasks(scoped, strategy);
+        note.setText(scopeNote() + "Completed tasks are hidden. " + ranked.size() + " open task(s).");
         fill(ranked);
+    }
+
+    private void refreshProjectFilter() {
+        String previous = projectFilter.getValue();
+        projectFilter.getItems().clear();
+        projectFilter.getItems().add("All projects");
+        for (Project project : workspace.projects) {
+            projectFilter.getItems().add(project.getName());
+        }
+        if (previous != null && projectFilter.getItems().contains(previous)) {
+            projectFilter.setValue(previous);
+        } else {
+            projectFilter.setValue("All projects");
+        }
+    }
+
+    private List<Task> tasksForSelectedProject() {
+        String selected = projectFilter.getValue();
+        if (selected == null || "All projects".equals(selected)) {
+            return workspace.eprms.allTasks();
+        }
+        for (Project project : workspace.eprms.getProjects()) {
+            if (project.getName().equals(selected)) {
+                return List.copyOf(project.getTasks());
+            }
+        }
+        return List.of();
+    }
+
+    private String scopeNote() {
+        String selected = projectFilter.getValue();
+        if (selected == null || "All projects".equals(selected)) {
+            return "";
+        }
+        return "Showing " + selected + ". ";
     }
 
     private void showDependencyOrder(List<Task> all) {
@@ -82,7 +124,8 @@ public final class NextTasksController {
         }
         try {
             List<Task> ordered = workspace.dependencies.workingOrder(open);
-            note.setText("Working order respects dependencies. Time complexity is O(V + E).");
+            note.setText(scopeNote()
+                    + "Working order respects dependencies. Time complexity is O(V + E).");
             fill(ordered);
         } catch (CircularDependencyException ex) {
             note.setText(ex.getMessage());
