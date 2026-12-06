@@ -159,6 +159,7 @@ public final class NextTasksController {
             StringBuilder line = new StringBuilder();
             line.append(rank).append(".  ").append(task.getTitle())
                     .append("   ·   ").append(projectName(task))
+                    .append("   ·   ").append(Labels.status(task.getStatus()))
                     .append("   ·   due ").append(task.getDueDate())
                     .append("   ·   priority ").append(task.getPriority());
             String blockers = blockerSummary(task);
