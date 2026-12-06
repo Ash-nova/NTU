@@ -141,7 +141,7 @@ public final class TaskDetailController {
         table.getColumns().add(column("Type", Task::getTypeName));
         table.getColumns().add(priorityColumn());
         table.getColumns().add(column("Due", task -> task.getDueDate() == null ? "" : DATES.format(task.getDueDate())));
-        table.getColumns().add(column("Status", task -> Labels.status(task.getStatus())));
+        table.getColumns().add(statusColumn());
         table.getColumns().add(column("Assignee", this::assigneeName));
         table.getColumns().add(column("Depends on", this::dependencySummary));
         table.setRowFactory(view -> new TableRow<>() {
@@ -207,6 +207,32 @@ public final class TaskDetailController {
                 } else {
                     chip.getStyleClass().add("priority-low");
                 }
+                setGraphic(chip);
+                setText(null);
+            }
+        });
+        return column;
+    }
+
+    private TableColumn<Task, String> statusColumn() {
+        TableColumn<Task, String> column = new TableColumn<>("Status");
+        column.setCellValueFactory(data -> new SimpleStringProperty(Labels.status(data.getValue().getStatus())));
+        column.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean emptyCell) {
+                super.updateItem(item, emptyCell);
+                if (emptyCell || item == null || getTableRow() == null || getTableRow().getItem() == null) {
+                    setText(null);
+                    setGraphic(null);
+                    return;
+                }
+                Task task = getTableRow().getItem();
+                Label chip = new Label(item);
+                chip.getStyleClass().add(switch (task.getStatus()) {
+                    case TO_DO -> "status-todo";
+                    case IN_PROGRESS -> "status-progress";
+                    case DONE -> "status-done";
+                });
                 setGraphic(chip);
                 setText(null);
             }

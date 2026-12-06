@@ -109,6 +109,27 @@
     -fx-background-radius: 8;
 }
 
+.status-todo {
+    -fx-background-color: #e2e8f0;
+    -fx-text-fill: #334155;
+    -fx-padding: 2 8 2 8;
+    -fx-background-radius: 8;
+}
+
+.status-progress {
+    -fx-background-color: #fde7c7;
+    -fx-text-fill: #7a4e12;
+    -fx-padding: 2 8 2 8;
+    -fx-background-radius: 8;
+}
+
+.status-done {
+    -fx-background-color: #d9ead3;
+    -fx-text-fill: #1e4d2b;
+    -fx-padding: 2 8 2 8;
+    -fx-background-radius: 8;
+}
+
 .list-view, .table-view {
     -fx-background-color: white;
     -fx-background-radius: 6;
