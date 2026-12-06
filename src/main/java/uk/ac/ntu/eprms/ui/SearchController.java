@@ -71,20 +71,27 @@ public final class SearchController {
 
         statusFilter.getItems().addAll("Any status", "To do", "In progress", "Done");
         statusFilter.setValue("Any status");
+        statusFilter.setPrefWidth(120);
         statusFilter.setOnAction(event -> applyFilters());
 
         typeFilter.getItems().addAll("All types", "Feature", "Bug");
         typeFilter.setValue("All types");
+        typeFilter.setPrefWidth(110);
         typeFilter.setOnAction(event -> applyFilters());
 
         priorityFilter.getItems().addAll("Any priority", "1", "2", "3", "4", "5");
         priorityFilter.setValue("Any priority");
+        priorityFilter.setPrefWidth(120);
         priorityFilter.setOnAction(event -> applyFilters());
 
+        projectFilter.setPrefWidth(150);
         projectFilter.setOnAction(event -> applyFilters());
+        memberFilter.setPrefWidth(130);
         memberFilter.setOnAction(event -> applyFilters());
         fromDate.setPromptText("Due from");
         toDate.setPromptText("Due to");
+        fromDate.setPrefWidth(130);
+        toDate.setPrefWidth(130);
         fromDate.valueProperty().addListener((obs, old, value) -> applyFilters());
         toDate.valueProperty().addListener((obs, old, value) -> applyFilters());
 

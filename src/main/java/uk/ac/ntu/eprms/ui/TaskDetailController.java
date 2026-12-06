@@ -89,22 +89,28 @@ public final class TaskDetailController {
 
         statusFilter.getItems().addAll("All statuses", "To do", "In progress", "Done");
         statusFilter.setValue("All statuses");
+        statusFilter.setPrefWidth(120);
         statusFilter.setOnAction(event -> refreshTable());
 
         typeFilter.getItems().addAll("All types", "Feature", "Bug");
         typeFilter.setValue("All types");
+        typeFilter.setPrefWidth(110);
         typeFilter.setOnAction(event -> refreshTable());
 
         priorityFilter.getItems().addAll("All priorities", "1", "2", "3", "4", "5");
         priorityFilter.setValue("All priorities");
+        priorityFilter.setPrefWidth(120);
         priorityFilter.setOnAction(event -> refreshTable());
 
+        memberFilter.setPrefWidth(130);
         memberFilter.setOnAction(event -> refreshTable());
         sortChoice.getItems().addAll("Due date", "Priority");
         sortChoice.setValue("Due date");
+        sortChoice.setPrefWidth(110);
         sortChoice.setOnAction(event -> refreshTable());
         sortOrder.getItems().addAll("Ascending", "Descending");
         sortOrder.setValue("Ascending");
+        sortOrder.setPrefWidth(120);
         sortOrder.setOnAction(event -> refreshTable());
 
         Button add = new Button("Add task");

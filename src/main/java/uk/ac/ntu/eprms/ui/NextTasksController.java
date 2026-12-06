@@ -45,6 +45,7 @@ public final class NextTasksController {
         byDependency.setToggleGroup(group);
         byDate.setSelected(true);
         group.selectedToggleProperty().addListener((obs, old, value) -> refresh());
+        projectFilter.setPrefWidth(180);
         projectFilter.setOnAction(event -> refresh());
 
         Label heading = new Label("What to do next");
