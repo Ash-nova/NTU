@@ -39,6 +39,7 @@ public final class SearchController {
     private final TextField search = new TextField();
     private final ComboBox<String> projectFilter = new ComboBox<>();
     private final ComboBox<String> statusFilter = new ComboBox<>();
+    private final ComboBox<String> typeFilter = new ComboBox<>();
     private final ComboBox<String> priorityFilter = new ComboBox<>();
     private final ComboBox<String> memberFilter = new ComboBox<>();
     private final DatePicker fromDate = new DatePicker();
@@ -72,6 +73,10 @@ public final class SearchController {
         statusFilter.setValue("Any status");
         statusFilter.setOnAction(event -> applyFilters());
 
+        typeFilter.getItems().addAll("All types", "Feature", "Bug");
+        typeFilter.setValue("All types");
+        typeFilter.setOnAction(event -> applyFilters());
+
         priorityFilter.getItems().addAll("Any priority", "1", "2", "3", "4", "5");
         priorityFilter.setValue("Any priority");
         priorityFilter.setOnAction(event -> applyFilters());
@@ -90,7 +95,8 @@ public final class SearchController {
         HBox.setHgrow(search, Priority.ALWAYS);
         row1.getStyleClass().add("toolbar");
 
-        HBox row2 = new HBox(8, projectFilter, statusFilter, priorityFilter, memberFilter, fromDate, toDate);
+        HBox row2 = new HBox(8, projectFilter, statusFilter, typeFilter, priorityFilter,
+                memberFilter, fromDate, toDate);
         row2.getStyleClass().add("toolbar");
 
         configureTable();
@@ -168,6 +174,7 @@ public final class SearchController {
         search.clear();
         projectFilter.setValue("Any project");
         statusFilter.setValue("Any status");
+        typeFilter.setValue("All types");
         priorityFilter.setValue("Any priority");
         memberFilter.setValue("Any member");
         fromDate.setValue(null);
@@ -184,6 +191,7 @@ public final class SearchController {
             List<Task> tasks = project.getTasks();
             tasks = workspace.taskService.searchByTitle(tasks, search.getText());
             tasks = workspace.taskService.filterByStatus(tasks, selectedStatus());
+            tasks = filterByType(tasks);
             if (selectedPriority() != null) {
                 tasks = workspace.taskService.filterByPriority(tasks, selectedPriority());
             }
@@ -208,6 +216,20 @@ public final class SearchController {
     private boolean matchesProject(Project project) {
         String selected = projectFilter.getValue();
         return selected == null || "Any project".equals(selected) || project.getName().equals(selected);
+    }
+
+    private List<Task> filterByType(List<Task> tasks) {
+        String selected = typeFilter.getValue();
+        if (selected == null || selected.startsWith("All")) {
+            return tasks;
+        }
+        List<Task> matched = new ArrayList<>();
+        for (Task task : tasks) {
+            if (selected.equals(task.getTypeName())) {
+                matched.add(task);
+            }
+        }
+        return matched;
     }
 
     private boolean inDueRange(LocalDate due) {
