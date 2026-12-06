@@ -83,6 +83,11 @@
     -fx-fill: #9b2335;
 }
 
+.list-cell.overdue-row {
+    -fx-background-color: #fdecee;
+    -fx-text-fill: #9b2335;
+}
+
 .priority-high {
     -fx-background-color: #f4c7c3;
     -fx-text-fill: #7a1f1f;

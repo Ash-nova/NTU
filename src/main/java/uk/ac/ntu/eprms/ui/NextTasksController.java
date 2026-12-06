@@ -4,6 +4,7 @@ import javafx.geometry.Insets;
 import javafx.scene.Parent;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.ToggleGroup;
@@ -28,7 +29,7 @@ import java.util.List;
 public final class NextTasksController {
 
     private final Workspace workspace;
-    private final ListView<String> list = new ListView<>();
+    private final ListView<Line> list = new ListView<>();
     private final Label note = new Label();
     private final ComboBox<String> projectFilter = new ComboBox<>();
     private final ToggleGroup group = new ToggleGroup();
@@ -54,6 +55,21 @@ public final class NextTasksController {
         projectRow.getStyleClass().add("toolbar");
         HBox toggles = new HBox(16, byDate, byPriority, byDependency);
         list.setPlaceholder(new Label("No open tasks."));
+        list.setCellFactory(view -> new ListCell<>() {
+            @Override
+            protected void updateItem(Line line, boolean empty) {
+                super.updateItem(line, empty);
+                getStyleClass().remove("overdue-row");
+                if (empty || line == null) {
+                    setText(null);
+                    return;
+                }
+                setText(line.text);
+                if (line.overdue) {
+                    getStyleClass().add("overdue-row");
+                }
+            }
+        });
         VBox.setVgrow(list, Priority.ALWAYS);
         root.getChildren().addAll(heading, projectRow, toggles, note, list);
         root.setPadding(new Insets(8));
@@ -129,13 +145,13 @@ public final class NextTasksController {
             fill(ordered);
         } catch (CircularDependencyException ex) {
             note.setText(ex.getMessage());
-            list.getItems().add("Fix the dependency loop before a working order can be shown.");
+            list.getItems().add(Line.message("Fix the dependency loop before a working order can be shown."));
         }
     }
 
     private void fill(List<Task> tasks) {
         if (tasks.isEmpty()) {
-            list.getItems().add("Nothing to do. Every task is done, or there are no tasks yet.");
+            list.getItems().add(Line.message("Nothing to do. Every task is done, or there are no tasks yet."));
             return;
         }
         int rank = 1;
@@ -149,10 +165,11 @@ public final class NextTasksController {
             if (!blockers.isEmpty()) {
                 line.append("   ·   waiting on: ").append(blockers);
             }
-            if (task.isOverdue()) {
+            boolean overdue = task.isOverdue();
+            if (overdue) {
                 line.append("   ·   OVERDUE");
             }
-            list.getItems().add(line.toString());
+            list.getItems().add(new Line(line.toString(), overdue));
             rank++;
         }
     }
@@ -184,5 +201,19 @@ public final class NextTasksController {
             }
         }
         return null;
+    }
+
+    private static final class Line {
+        private final String text;
+        private final boolean overdue;
+
+        private Line(String text, boolean overdue) {
+            this.text = text;
+            this.overdue = overdue;
+        }
+
+        private static Line message(String text) {
+            return new Line(text, false);
+        }
     }
 }
