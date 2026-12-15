@@ -41,6 +41,15 @@ persistence=jpa
 
 You can also pass `-Deprms.persistence=jpa`. The database file is `eprms-db.mv.db`. Switch back with `persistence=json`. The UI and services stay the same; `RepositoryFactory` picks the storage implementation.
 
+### Quick demo tip (JSON ↔ JPA)
+
+1. Leave `persistence=json` in `eprms.properties`, run the app, and check the status bar shows `Storage: JSON files`.
+2. Stop the app, change the line to `persistence=jpa`, run again, and check the status bar shows `Storage: JPA (H2)`.
+3. Add or edit a project, click **Save**, then restart — the data should still be there from the H2 file.
+4. Switch back to `persistence=json` when you want the JSON files under `data/` again.
+
+JSON and JPA do not share the same store. Use one mode at a time for a clean demo.
+
 Do not commit `target/`, `data/`, log files, or H2 database files. Those are already listed in `.gitignore`.
 
 ## Project layout
