@@ -56,7 +56,7 @@
 
 .content {
     -fx-background-color: #f4f6f8;
-    -fx-padding: 14;
+    -fx-padding: 10;
 }
 
 .section-title {
@@ -221,20 +221,21 @@
 .project-overview {
     -fx-background-color: white;
     -fx-background-radius: 8;
-    -fx-padding: 14;
+    -fx-padding: 10 12 10 12;
     -fx-border-color: #e2e8f0;
     -fx-border-radius: 8;
-    -fx-spacing: 10;
+    -fx-spacing: 6;
 }
 
 .overview-title {
-    -fx-font-size: 18px;
+    -fx-font-size: 17px;
     -fx-font-weight: bold;
     -fx-text-fill: #1f2a37;
 }
 
 .overview-description {
     -fx-text-fill: #475569;
+    -fx-font-size: 12px;
 }
 
 .overview-meta {
@@ -242,13 +243,18 @@
     -fx-font-size: 12px;
 }
 
-.overview-stats {
+.overview-meta-row {
+    -fx-alignment: CENTER_LEFT;
     -fx-spacing: 10;
+}
+
+.overview-stats {
+    -fx-spacing: 8;
 }
 
 .metric-box {
     -fx-background-radius: 8;
-    -fx-padding: 10 12 10 12;
+    -fx-padding: 6 10 6 10;
     -fx-border-radius: 8;
 }
 
@@ -278,13 +284,36 @@
 }
 
 .metric-value {
-    -fx-font-size: 20px;
+    -fx-font-size: 18px;
     -fx-font-weight: bold;
     -fx-text-fill: #1f2a37;
 }
 
 .overview-progress {
     -fx-accent: #3d5a80;
+    -fx-pref-height: 10;
+    -fx-min-height: 10;
+    -fx-max-height: 10;
+}
+
+.table-view {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 8;
+    -fx-padding: 0;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #f8fafc;
+}
+
+.table-view .column-header {
+    -fx-padding: 8 10 8 10;
+}
+
+.table-row-cell {
+    -fx-cell-size: 34px;
 }
 
 .assignee-avatar {
@@ -354,7 +383,7 @@
     -fx-background-radius: 8;
 }
 
-.list-view, .table-view {
-    -fx-background-color: white;
+.list-view {
+    -fx-background-color: transparent;
     -fx-background-radius: 6;
 }

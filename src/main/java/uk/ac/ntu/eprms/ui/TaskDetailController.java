@@ -166,19 +166,17 @@ public final class TaskDetailController {
         edit.setOnAction(event -> editTask(table.getSelectionModel().getSelectedItem()));
         delete.setOnAction(event -> deleteSelected());
 
-        search.setMinWidth(160);
-        HBox.setHgrow(search, Priority.ALWAYS);
+        search.setMinWidth(140);
+        search.setPrefWidth(180);
         FlowPane filters = new FlowPane(8, 8);
         filters.getStyleClass().add("filter-bar");
         filters.getChildren().addAll(search, statusFilter, typeFilter, priorityFilter,
-                memberFilter, sortChoice, sortOrder);
-        HBox actions = new HBox(8, add, edit, delete);
-        actions.getStyleClass().add("toolbar");
+                memberFilter, sortChoice, sortOrder, add, edit, delete);
 
         buildOverview();
         configureTable();
         empty.getStyleClass().add("hint");
-        empty.setPadding(new Insets(8, 0, 0, 0));
+        empty.setPadding(new Insets(4, 0, 0, 0));
 
         statsRow.getChildren().setAll(
                 metricBox("Total tasks", statTotal, "metric-total"),
@@ -189,12 +187,11 @@ public final class TaskDetailController {
         statsRow.setVisible(false);
         statsRow.setManaged(false);
 
-        Label tasksHeading = new Label("Tasks");
-        tasksHeading.getStyleClass().add("subsection-title");
-        VBox top = new VBox(12, overview, tasksHeading, filters, actions, statsRow);
+        VBox top = new VBox(8, overview, filters);
         root.setTop(top);
-        root.setCenter(table);
-        root.setBottom(empty);
+        VBox center = new VBox(8, statsRow, table, empty);
+        VBox.setVgrow(table, Priority.ALWAYS);
+        root.setCenter(center);
         BorderPane.setMargin(top, new Insets(0, 0, 8, 0));
     }
 
@@ -206,10 +203,14 @@ public final class TaskDetailController {
         overviewTitle.getStyleClass().add("overview-title");
         overviewDescription.getStyleClass().add("overview-description");
         overviewDescription.setWrapText(true);
+        overviewDescription.setMaxHeight(40);
         overviewMeta.getStyleClass().add("overview-meta");
-        completionBar.setMaxWidth(Double.MAX_VALUE);
+        completionBar.setPrefWidth(160);
+        completionBar.setMaxWidth(220);
+        completionBar.setPrefHeight(10);
+        completionBar.setMinHeight(10);
         completionBar.getStyleClass().add("overview-progress");
-        completionLabel.getStyleClass().add("hint");
+        completionLabel.getStyleClass().add("overview-meta");
 
         HBox titleRow = new HBox(10, overviewTitle, overviewStatus);
         titleRow.setAlignment(Pos.CENTER_LEFT);
@@ -218,8 +219,13 @@ public final class TaskDetailController {
         HBox header = new HBox(10, panelToggle, titleRow, spacer);
         header.setAlignment(Pos.CENTER_LEFT);
 
-        VBox completion = new VBox(4, completionLabel, completionBar);
-        overview.getChildren().setAll(header, overviewDescription, overviewMeta, completion);
+        Region metaSpacer = new Region();
+        HBox.setHgrow(metaSpacer, Priority.ALWAYS);
+        HBox metaRow = new HBox(10, overviewMeta, metaSpacer, completionLabel, completionBar);
+        metaRow.setAlignment(Pos.CENTER_LEFT);
+        metaRow.getStyleClass().add("overview-meta-row");
+
+        overview.getChildren().setAll(header, overviewDescription, metaRow);
         overview.getStyleClass().add("project-overview");
         overview.setVisible(false);
         overview.setManaged(false);
@@ -277,10 +283,8 @@ public final class TaskDetailController {
         statDone.setText(Long.toString(done));
         statProgress.setText(Long.toString(inProgress));
         statOverdue.setText(Long.toString(overdue));
-        completionLabel.setText(tasks.isEmpty()
-                ? "Completion: no tasks yet"
-                : "Completion: " + Math.round(percent) + "%");
-        completionBar.setProgress(percent / 100.0);
+        completionLabel.setText(tasks.isEmpty() ? "Completion: —" : "Completion: " + Math.round(percent) + "%");
+        completionBar.setProgress(tasks.isEmpty() ? 0 : percent / 100.0);
     }
 
     /**
@@ -326,6 +330,9 @@ public final class TaskDetailController {
             }
         });
         table.setPlaceholder(new Label("No tasks match the current filters."));
+        table.setFixedCellSize(34);
+        table.setMinHeight(220);
+        VBox.setVgrow(table, Priority.ALWAYS);
     }
 
     private TableColumn<Task, String> titleColumn() {

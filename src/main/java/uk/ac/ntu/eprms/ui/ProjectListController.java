@@ -167,8 +167,8 @@ public final class ProjectListController {
 
         side.getChildren().setAll(header, projectSearch, projects, actions);
         side.getStyleClass().add("project-panel");
-        side.setPrefWidth(230);
-        side.setMinWidth(210);
+        side.setPrefWidth(240);
+        side.setMinWidth(220);
         side.setMaxWidth(260);
         VBox.setVgrow(projects, Priority.ALWAYS);
 
