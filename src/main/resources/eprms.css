@@ -110,6 +110,22 @@
     -fx-border-radius: 8;
 }
 
+.project-search {
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-border-color: #e2e8f0;
+    -fx-background-color: #f8fafc;
+    -fx-padding: 6 10 6 10;
+}
+
+.count-badge {
+    -fx-background-color: #e8eef5;
+    -fx-text-fill: #3d5a80;
+    -fx-background-radius: 10;
+    -fx-padding: 2 8 2 8;
+    -fx-font-size: 11px;
+}
+
 .project-list {
     -fx-background-color: transparent;
     -fx-background-insets: 0;
@@ -119,7 +135,7 @@
 .project-list .list-cell {
     -fx-background-color: transparent;
     -fx-padding: 8 10 8 10;
-    -fx-background-radius: 6;
+    -fx-background-radius: 8;
 }
 
 .project-list .list-cell:filled:selected,
@@ -129,6 +145,12 @@
 
 .project-list .list-cell:filled:hover {
     -fx-background-color: #f1f5f9;
+}
+
+.project-card-icon {
+    -fx-text-fill: #3d5a80;
+    -fx-font-size: 16px;
+    -fx-min-width: 18;
 }
 
 .project-list-name {
@@ -143,6 +165,57 @@
 
 .project-list-actions {
     -fx-padding: 4 0 0 0;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.primary-button {
+    -fx-background-color: #3d5a80;
+    -fx-text-fill: white;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+    -fx-padding: 8 12 8 12;
+}
+
+.primary-button:hover {
+    -fx-background-color: #2f4766;
+}
+
+.icon-menu-button {
+    -fx-background-color: #f1f5f9;
+    -fx-background-radius: 6;
+    -fx-padding: 6 10 6 10;
+    -fx-cursor: hand;
+}
+
+.badge-active {
+    -fx-background-color: #d9ead3;
+    -fx-text-fill: #1e4d2b;
+    -fx-padding: 1 8 1 8;
+    -fx-background-radius: 10;
+    -fx-font-size: 11px;
+}
+
+.badge-inactive {
+    -fx-background-color: #e2e8f0;
+    -fx-text-fill: #475569;
+    -fx-padding: 1 8 1 8;
+    -fx-background-radius: 10;
+    -fx-font-size: 11px;
+}
+
+.panel-toggle {
+    -fx-background-color: #e8eef5;
+    -fx-text-fill: #1f2a37;
+    -fx-background-radius: 6;
+    -fx-min-width: 28;
+    -fx-min-height: 28;
+    -fx-padding: 2 8 2 8;
+    -fx-cursor: hand;
+    -fx-font-weight: bold;
+}
+
+.panel-toggle:hover {
+    -fx-background-color: #d5dde8;
 }
 
 .project-overview {
@@ -164,16 +237,39 @@
     -fx-text-fill: #475569;
 }
 
+.overview-meta {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 12px;
+}
+
 .overview-stats {
     -fx-spacing: 10;
 }
 
 .metric-box {
-    -fx-background-color: #f8fafc;
-    -fx-background-radius: 6;
+    -fx-background-radius: 8;
     -fx-padding: 10 12 10 12;
-    -fx-border-color: #e2e8f0;
-    -fx-border-radius: 6;
+    -fx-border-radius: 8;
+}
+
+.metric-total {
+    -fx-background-color: #e8eef5;
+    -fx-border-color: #c9d6e5;
+}
+
+.metric-done {
+    -fx-background-color: #e8f5e9;
+    -fx-border-color: #c5e1c8;
+}
+
+.metric-progress {
+    -fx-background-color: #e3f2fd;
+    -fx-border-color: #bbdefb;
+}
+
+.metric-overdue {
+    -fx-background-color: #fdecee;
+    -fx-border-color: #f4c7c3;
 }
 
 .metric-caption {
@@ -189,6 +285,18 @@
 
 .overview-progress {
     -fx-accent: #3d5a80;
+}
+
+.assignee-avatar {
+    -fx-background-color: #3d5a80;
+    -fx-text-fill: white;
+    -fx-background-radius: 12;
+    -fx-min-width: 24;
+    -fx-min-height: 24;
+    -fx-alignment: center;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 3 6 3 6;
 }
 
 .table-row-cell.overdue-row {
