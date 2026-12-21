@@ -6,6 +6,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
@@ -69,6 +70,26 @@ public final class ProjectListController {
 
     private void build() {
         projects.setItems(workspace.projects);
+        projects.getStyleClass().add("project-list");
+        projects.setCellFactory(list -> new ListCell<>() {
+            @Override
+            protected void updateItem(Project project, boolean empty) {
+                super.updateItem(project, empty);
+                if (empty || project == null) {
+                    setText(null);
+                    setGraphic(null);
+                    return;
+                }
+                int count = project.getTasks().size();
+                Label name = new Label(project.getName());
+                name.getStyleClass().add("project-list-name");
+                Label meta = new Label(count + (count == 1 ? " task" : " tasks"));
+                meta.getStyleClass().add("project-list-meta");
+                VBox box = new VBox(2, name, meta);
+                setGraphic(box);
+                setText(null);
+            }
+        });
         projects.getSelectionModel().selectedItemProperty().addListener((obs, old, value) -> {
             tasks.show(value);
             if (value == null) {
@@ -90,14 +111,18 @@ public final class ProjectListController {
         Label heading = new Label("Projects");
         heading.getStyleClass().add("section-title");
         HBox buttons = new HBox(8, add, edit, delete);
-        VBox side = new VBox(8, heading, projects, buttons);
-        side.setPadding(new Insets(0, 12, 0, 0));
-        side.setPrefWidth(240);
+        buttons.getStyleClass().add("project-list-actions");
+        VBox side = new VBox(10, heading, projects, buttons);
+        side.getStyleClass().add("project-panel");
+        side.setPrefWidth(210);
+        side.setMinWidth(190);
+        side.setMaxWidth(230);
         VBox.setVgrow(projects, Priority.ALWAYS);
 
         root.setLeft(side);
         root.setCenter(tasks.getRoot());
         root.getStyleClass().add("content");
+        BorderPane.setMargin(side, new Insets(0, 14, 0, 0));
     }
 
     private void deleteSelected() {
