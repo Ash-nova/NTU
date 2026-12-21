@@ -286,6 +286,11 @@
     -fx-border-color: #f4c7c3;
 }
 
+.metric-muted {
+    -fx-background-color: #f1f5f9;
+    -fx-border-color: #e2e8f0;
+}
+
 .metric-caption {
     -fx-text-fill: #64748b;
     -fx-font-size: 11px;
@@ -328,12 +333,80 @@
     -fx-background-color: #3d5a80;
     -fx-text-fill: white;
     -fx-background-radius: 12;
-    -fx-min-width: 24;
-    -fx-min-height: 24;
+    -fx-min-width: 28;
+    -fx-min-height: 28;
     -fx-alignment: center;
     -fx-font-size: 10px;
     -fx-font-weight: bold;
-    -fx-padding: 3 6 3 6;
+    -fx-padding: 4 6 4 6;
+}
+
+.avatar-tone-0 {
+    -fx-background-color: #3d5a80;
+}
+
+.avatar-tone-1 {
+    -fx-background-color: #6b5b95;
+}
+
+.avatar-tone-2 {
+    -fx-background-color: #2a9d8f;
+}
+
+.avatar-tone-3 {
+    -fx-background-color: #c27a2e;
+}
+
+.team-member-name {
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2a37;
+}
+
+.email-mark {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 12px;
+}
+
+.role-pill {
+    -fx-padding: 2 8 2 8;
+    -fx-background-radius: 10;
+    -fx-font-size: 11px;
+}
+
+.role-pill-0 {
+    -fx-background-color: #e8eef5;
+    -fx-text-fill: #3d5a80;
+}
+
+.role-pill-1 {
+    -fx-background-color: #efe8f6;
+    -fx-text-fill: #5b4b8a;
+}
+
+.role-pill-2 {
+    -fx-background-color: #e3f5f1;
+    -fx-text-fill: #1e6f64;
+}
+
+.role-pill-3 {
+    -fx-background-color: #fde7c7;
+    -fx-text-fill: #7a4e12;
+}
+
+.team-assigned-card {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-padding: 10 12 10 12;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 8;
+    -fx-spacing: 6;
+}
+
+.assigned-list {
+    -fx-background-color: #f8fafc;
+    -fx-background-radius: 6;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 6;
 }
 
 .table-row-cell.overdue-row {
