@@ -12,6 +12,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
@@ -22,6 +23,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -61,6 +63,15 @@ public final class TaskDetailController {
     private final ComboBox<String> sortChoice = new ComboBox<>();
     private final ComboBox<String> sortOrder = new ComboBox<>();
     private final Label empty = new Label("Select a project, or add a task to this one.");
+    private final VBox overview = new VBox(8);
+    private final Label overviewTitle = new Label();
+    private final Label overviewDescription = new Label();
+    private final Label statTotal = new Label();
+    private final Label statDone = new Label();
+    private final Label statProgress = new Label();
+    private final Label statOverdue = new Label();
+    private final Label completionLabel = new Label();
+    private final ProgressBar completionBar = new ProgressBar(0);
     private final BorderPane root = new BorderPane();
 
     public TaskDetailController(Workspace workspace) {
@@ -89,28 +100,34 @@ public final class TaskDetailController {
 
         statusFilter.getItems().addAll("All statuses", "To do", "In progress", "Done");
         statusFilter.setValue("All statuses");
-        statusFilter.setPrefWidth(120);
+        statusFilter.setPrefWidth(128);
+        statusFilter.setMinWidth(120);
         statusFilter.setOnAction(event -> refreshTable());
 
         typeFilter.getItems().addAll("All types", "Feature", "Bug");
         typeFilter.setValue("All types");
         typeFilter.setPrefWidth(110);
+        typeFilter.setMinWidth(100);
         typeFilter.setOnAction(event -> refreshTable());
 
         priorityFilter.getItems().addAll("All priorities", "1", "2", "3", "4", "5");
         priorityFilter.setValue("All priorities");
-        priorityFilter.setPrefWidth(120);
+        priorityFilter.setPrefWidth(128);
+        priorityFilter.setMinWidth(120);
         priorityFilter.setOnAction(event -> refreshTable());
 
-        memberFilter.setPrefWidth(130);
+        memberFilter.setPrefWidth(140);
+        memberFilter.setMinWidth(120);
         memberFilter.setOnAction(event -> refreshTable());
         sortChoice.getItems().addAll("Due date", "Priority");
         sortChoice.setValue("Due date");
         sortChoice.setPrefWidth(110);
+        sortChoice.setMinWidth(100);
         sortChoice.setOnAction(event -> refreshTable());
         sortOrder.getItems().addAll("Ascending", "Descending");
         sortOrder.setValue("Ascending");
         sortOrder.setPrefWidth(120);
+        sortOrder.setMinWidth(110);
         sortOrder.setOnAction(event -> refreshTable());
 
         Button add = new Button("Add task");
@@ -123,22 +140,100 @@ public final class TaskDetailController {
         edit.setOnAction(event -> editTask(table.getSelectionModel().getSelectedItem()));
         delete.setOnAction(event -> deleteSelected());
 
-        HBox filters = new HBox(8, search, statusFilter, typeFilter, priorityFilter,
-                memberFilter, sortChoice, sortOrder);
-        filters.getStyleClass().add("toolbar");
+        search.setMinWidth(160);
         HBox.setHgrow(search, Priority.ALWAYS);
+        FlowPane filters = new FlowPane(8, 8);
+        filters.getStyleClass().add("filter-bar");
+        filters.getChildren().addAll(search, statusFilter, typeFilter, priorityFilter,
+                memberFilter, sortChoice, sortOrder);
         HBox actions = new HBox(8, add, edit, delete);
         actions.getStyleClass().add("toolbar");
 
+        buildOverview();
         configureTable();
         empty.getStyleClass().add("hint");
-        empty.setPadding(new Insets(12));
+        empty.setPadding(new Insets(8, 0, 0, 0));
 
-        VBox top = new VBox(8, filters, actions);
+        Label tasksHeading = new Label("Tasks");
+        tasksHeading.getStyleClass().add("subsection-title");
+        VBox top = new VBox(12, overview, tasksHeading, filters, actions);
         root.setTop(top);
         root.setCenter(table);
         root.setBottom(empty);
         BorderPane.setMargin(top, new Insets(0, 0, 8, 0));
+    }
+
+    private void buildOverview() {
+        overviewTitle.getStyleClass().add("overview-title");
+        overviewDescription.getStyleClass().add("overview-description");
+        overviewDescription.setWrapText(true);
+        completionBar.setMaxWidth(Double.MAX_VALUE);
+        completionBar.getStyleClass().add("overview-progress");
+        completionLabel.getStyleClass().add("hint");
+
+        HBox stats = new HBox(10,
+                metricBox("Total", statTotal),
+                metricBox("Completed", statDone),
+                metricBox("In progress", statProgress),
+                metricBox("Overdue", statOverdue));
+        stats.getStyleClass().add("overview-stats");
+
+        VBox completion = new VBox(4, completionLabel, completionBar);
+        overview.getChildren().setAll(overviewTitle, overviewDescription, stats, completion);
+        overview.getStyleClass().add("project-overview");
+        overview.setVisible(false);
+        overview.setManaged(false);
+    }
+
+    private static VBox metricBox(String caption, Label value) {
+        Label captionLabel = new Label(caption);
+        captionLabel.getStyleClass().add("metric-caption");
+        value.getStyleClass().add("metric-value");
+        VBox box = new VBox(2, captionLabel, value);
+        box.getStyleClass().add("metric-box");
+        HBox.setHgrow(box, Priority.ALWAYS);
+        return box;
+    }
+
+    private void refreshOverview(Project project) {
+        if (project == null) {
+            overview.setVisible(false);
+            overview.setManaged(false);
+            return;
+        }
+        overview.setVisible(true);
+        overview.setManaged(true);
+        overviewTitle.setText(project.getName());
+        String description = project.getDescription();
+        if (description == null || description.isBlank()) {
+            overviewDescription.setText("No description for this project.");
+            overviewDescription.getStyleClass().add("hint");
+        } else {
+            overviewDescription.setText(description);
+            overviewDescription.getStyleClass().remove("hint");
+        }
+
+        List<Task> tasks = project.getTasks();
+        long done = tasks.stream().filter(task -> task.getStatus() == TaskStatus.DONE).count();
+        long inProgress = tasks.stream().filter(task -> task.getStatus() == TaskStatus.IN_PROGRESS).count();
+        long overdue = workspace.statistics.overdueTasks(tasks).size();
+        double percent = workspace.statistics.completionPercentage(project);
+
+        statTotal.setText(Integer.toString(tasks.size()));
+        statDone.setText(Long.toString(done));
+        statProgress.setText(Long.toString(inProgress));
+        statOverdue.setText(Long.toString(overdue));
+        if (overdue > 0) {
+            if (!statOverdue.getStyleClass().contains("danger")) {
+                statOverdue.getStyleClass().add("danger");
+            }
+        } else {
+            statOverdue.getStyleClass().remove("danger");
+        }
+        completionLabel.setText(tasks.isEmpty()
+                ? "Completion: no tasks yet"
+                : "Completion: " + Math.round(percent) + "%  (" + done + "/" + tasks.size() + " done)");
+        completionBar.setProgress(percent / 100.0);
     }
 
     private void configureTable() {
@@ -263,6 +358,7 @@ public final class TaskDetailController {
 
     private void refreshTable() {
         Project project = current.get();
+        refreshOverview(project);
         if (project == null) {
             table.getItems().clear();
             empty.setText("Select a project to see its tasks.");
