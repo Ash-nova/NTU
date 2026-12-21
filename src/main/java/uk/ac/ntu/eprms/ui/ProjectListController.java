@@ -6,6 +6,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
@@ -20,8 +21,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import uk.ac.ntu.eprms.domain.Project;
-import uk.ac.ntu.eprms.domain.Task;
-import uk.ac.ntu.eprms.domain.TaskStatus;
+import uk.ac.ntu.eprms.domain.ProjectDisplayStatus;
 
 import java.util.Locale;
 import java.util.UUID;
@@ -110,8 +110,7 @@ public final class ProjectListController {
                 Label meta = new Label(count + (count == 1 ? " task" : " tasks"));
                 meta.getStyleClass().add("project-list-meta");
 
-                Label status = new Label(isActive(project) ? "Active" : "Inactive");
-                status.getStyleClass().add(isActive(project) ? "badge-active" : "badge-inactive");
+                Label status = statusBadge(project.displayStatus());
 
                 HBox titleRow = new HBox(8, name, status);
                 titleRow.setAlignment(Pos.CENTER_LEFT);
@@ -203,13 +202,18 @@ public final class ProjectListController {
         countBadge.setText(count + (count == 1 ? " project" : " projects"));
     }
 
-    static boolean isActive(Project project) {
-        for (Task task : project.getTasks()) {
-            if (task.getStatus() != TaskStatus.DONE) {
-                return true;
-            }
-        }
-        return false;
+    static Label statusBadge(ProjectDisplayStatus status) {
+        Label badge = new Label(switch (status) {
+            case COMPLETED -> "Completed";
+            case ACTIVE -> "Active";
+            case INACTIVE -> "Inactive";
+        });
+        badge.getStyleClass().add(switch (status) {
+            case COMPLETED -> "badge-completed";
+            case ACTIVE -> "badge-active";
+            case INACTIVE -> "badge-inactive";
+        });
+        return badge;
     }
 
     private void deleteSelected() {
@@ -236,11 +240,15 @@ public final class ProjectListController {
         TextField name = new TextField(existing == null ? "" : existing.getName());
         TextArea description = new TextArea(existing == null ? "" : existing.getDescription());
         description.setPrefRowCount(4);
+        ComboBox<String> status = new ComboBox<>();
+        status.getItems().addAll("Active", "Inactive");
+        status.setValue(existing == null || existing.isActive() ? "Active" : "Inactive");
         Label feedback = new Label();
         feedback.getStyleClass().add("error-text");
         VBox form = new VBox(8,
                 Dialogs.fieldRow("Name", name),
                 Dialogs.fieldRow("Description", description),
+                Dialogs.fieldRow("Status", status),
                 feedback);
         form.setPadding(new Insets(8));
         dialog.getDialogPane().setContent(form);
@@ -256,12 +264,13 @@ public final class ProjectListController {
             return;
         }
 
+        boolean active = "Active".equals(status.getValue());
         UUID id;
         if (existing == null) {
-            id = workspace.eprms.addProject(name.getText(), description.getText()).getId();
+            id = workspace.eprms.addProject(name.getText(), description.getText(), active).getId();
         } else {
             id = existing.getId();
-            workspace.eprms.updateProject(id, name.getText(), description.getText());
+            workspace.eprms.updateProject(id, name.getText(), description.getText(), active);
         }
         workspace.refreshFromService();
         workspace.saveInBackground();

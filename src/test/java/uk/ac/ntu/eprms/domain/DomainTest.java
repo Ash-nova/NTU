@@ -172,4 +172,21 @@ class DomainTest {
 
         assertTrue(task.getDependsOn().isEmpty());
     }
+
+    @Test
+    @DisplayName("Project badge is Completed only when every task is done")
+    void projectDisplayStatus() {
+        Project project = new Project("Tools", "");
+        assertEquals(ProjectDisplayStatus.ACTIVE, project.displayStatus());
+
+        project.setActive(false);
+        assertEquals(ProjectDisplayStatus.INACTIVE, project.displayStatus());
+
+        FeatureTask open = new FeatureTask("Still open", 2, LocalDate.now(), "Ops");
+        project.addTask(open);
+        assertEquals(ProjectDisplayStatus.INACTIVE, project.displayStatus());
+
+        open.setStatus(TaskStatus.DONE);
+        assertEquals(ProjectDisplayStatus.COMPLETED, project.displayStatus());
+    }
 }

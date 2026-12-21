@@ -95,7 +95,18 @@ public class EprmsService {
      * @return the project that was added
      */
     public synchronized Project addProject(String name, String description) {
+        return addProject(name, description, true);
+    }
+
+    /**
+     * @param name        project name
+     * @param description longer note
+     * @param active      true for Active, false for Inactive
+     * @return the project that was added
+     */
+    public synchronized Project addProject(String name, String description, boolean active) {
         Project project = new Project(name, description);
+        project.setActive(active);
         projects.add(project);
         LOG.info("Added project " + project.getName());
         return project;
@@ -107,9 +118,20 @@ public class EprmsService {
      * @param description new description
      */
     public synchronized void updateProject(UUID id, String name, String description) {
+        updateProject(id, name, description, requireProject(id).isActive());
+    }
+
+    /**
+     * @param id          project to change
+     * @param name        new name
+     * @param description new description
+     * @param active      true for Active, false for Inactive
+     */
+    public synchronized void updateProject(UUID id, String name, String description, boolean active) {
         Project project = requireProject(id);
         project.setName(name);
         project.setDescription(description);
+        project.setActive(active);
         LOG.info("Updated project " + project.getName());
     }
 

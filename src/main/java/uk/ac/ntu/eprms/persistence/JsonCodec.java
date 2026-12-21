@@ -40,6 +40,7 @@ final class JsonCodec {
             file.id = project.getId();
             file.name = project.getName();
             file.description = project.getDescription();
+            file.active = project.isActive();
             for (Task task : project.getTasks()) {
                 file.tasks.add(taskToFile(task));
             }
@@ -55,6 +56,7 @@ final class JsonCodec {
         }
         for (ProjectFile file : files) {
             Project project = new Project(file.id, file.name, file.description);
+            project.setActive(file.active == null || file.active);
             if (file.tasks != null) {
                 for (TaskFile taskFile : file.tasks) {
                     project.addTask(taskFromFile(taskFile));
@@ -130,6 +132,7 @@ final class JsonCodec {
         public UUID id;
         public String name;
         public String description;
+        public Boolean active;
         public List<TaskFile> tasks = new ArrayList<>();
     }
 

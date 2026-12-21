@@ -32,6 +32,7 @@ class JsonRepositoryTest {
         JsonProjectRepository repository = new JsonProjectRepository(folder.resolve("projects.json"));
         TeamMember member = new TeamMember("Ada Lovelace", "ada@ntu.ac.uk", "Developer");
         Project project = new Project("Website", "Client site");
+        project.setActive(false);
         FeatureTask feature = new FeatureTask("Home page", 3, LocalDate.of(2026, 11, 2), "UI");
         feature.setAssigneeId(member.getId());
         feature.setStatus(TaskStatus.IN_PROGRESS);
@@ -45,6 +46,7 @@ class JsonRepositoryTest {
 
         assertEquals(1, loaded.size());
         assertEquals("Website", loaded.get(0).getName());
+        assertEquals(false, loaded.get(0).isActive());
         assertEquals(2, loaded.get(0).getTasks().size());
         Task first = loaded.get(0).getTasks().get(0);
         Task second = loaded.get(0).getTasks().get(1);

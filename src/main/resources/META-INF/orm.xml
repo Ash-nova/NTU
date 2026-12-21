@@ -60,6 +60,7 @@
             <id name="id"/>
             <basic name="name"/>
             <basic name="description"/>
+            <basic name="active"/>
             <one-to-many name="tasks" target-entity="uk.ac.ntu.eprms.domain.Task"
                          orphan-removal="true" fetch="EAGER">
                 <join-column name="PROJECT_ID"/>

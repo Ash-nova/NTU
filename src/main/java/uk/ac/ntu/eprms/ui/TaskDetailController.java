@@ -255,9 +255,9 @@ public final class TaskDetailController {
         statsRow.setManaged(true);
         overviewTitle.setText(project.getName());
 
-        boolean active = ProjectListController.isActive(project);
-        overviewStatus.setText(active ? "Active" : "Inactive");
-        overviewStatus.getStyleClass().setAll(active ? "badge-active" : "badge-inactive");
+        Label badge = ProjectListController.statusBadge(project.displayStatus());
+        overviewStatus.setText(badge.getText());
+        overviewStatus.getStyleClass().setAll(badge.getStyleClass());
 
         String description = project.getDescription();
         if (description == null || description.isBlank()) {

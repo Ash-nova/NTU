@@ -15,6 +15,7 @@ public class Project {
     private UUID id;
     private String name;
     private String description;
+    private boolean active = true;
     private List<Task> tasks = new ArrayList<>();
 
     /**
@@ -38,6 +39,7 @@ public class Project {
         this.id = Objects.requireNonNull(id, "id");
         this.name = cleanName(name);
         this.description = description == null ? "" : description.trim();
+        this.active = true;
     }
 
     /**
@@ -46,6 +48,7 @@ public class Project {
     public Project() {
         this.id = UUID.randomUUID();
         this.description = "";
+        this.active = true;
     }
 
     /**
@@ -92,6 +95,45 @@ public class Project {
      */
     public void setDescription(String description) {
         this.description = description == null ? "" : description.trim();
+    }
+
+    /**
+     * Manual open/closed flag from Edit project. Display may still show Completed
+     * when every task is done.
+     *
+     * @return true when the project is marked Active
+     */
+    public boolean isActive() {
+        return active;
+    }
+
+    /**
+     * @param active true for Active, false for Inactive
+     */
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
+    /**
+     * Badge shown in the UI: Completed when every task is Done, otherwise the
+     * Active/Inactive flag from {@link #isActive()}.
+     *
+     * @return display status for badges
+     */
+    public ProjectDisplayStatus displayStatus() {
+        if (!getTasks().isEmpty()) {
+            boolean allDone = true;
+            for (Task task : tasks) {
+                if (task.getStatus() != TaskStatus.DONE) {
+                    allDone = false;
+                    break;
+                }
+            }
+            if (allDone) {
+                return ProjectDisplayStatus.COMPLETED;
+            }
+        }
+        return active ? ProjectDisplayStatus.ACTIVE : ProjectDisplayStatus.INACTIVE;
     }
 
     /**
