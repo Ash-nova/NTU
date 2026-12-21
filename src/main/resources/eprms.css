@@ -409,6 +409,67 @@
     -fx-border-radius: 6;
 }
 
+.next-detail-panel {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-padding: 12;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 8;
+    -fx-spacing: 8;
+}
+
+.dep-blocked {
+    -fx-background-color: #fde7c7;
+    -fx-text-fill: #7a4e12;
+    -fx-padding: 2 8 2 8;
+    -fx-background-radius: 8;
+    -fx-font-size: 11px;
+}
+
+.dep-ready {
+    -fx-background-color: #d9ead3;
+    -fx-text-fill: #1e4d2b;
+    -fx-padding: 2 8 2 8;
+    -fx-background-radius: 8;
+    -fx-font-size: 11px;
+}
+
+.due-overdue {
+    -fx-background-color: #fdecee;
+    -fx-text-fill: #9b2335;
+    -fx-padding: 2 8 2 8;
+    -fx-background-radius: 8;
+    -fx-font-size: 11px;
+}
+
+.due-today {
+    -fx-background-color: #fde7c7;
+    -fx-text-fill: #7a4e12;
+    -fx-padding: 2 8 2 8;
+    -fx-background-radius: 8;
+    -fx-font-size: 11px;
+}
+
+.due-upcoming {
+    -fx-background-color: #e8eef5;
+    -fx-text-fill: #3d5a80;
+    -fx-padding: 2 8 2 8;
+    -fx-background-radius: 8;
+    -fx-font-size: 11px;
+}
+
+.due-later, .due-none {
+    -fx-background-color: #f1f5f9;
+    -fx-text-fill: #475569;
+    -fx-padding: 2 8 2 8;
+    -fx-background-radius: 8;
+    -fx-font-size: 11px;
+}
+
+.table-row-cell.blocked-row {
+    -fx-background-color: #fff8ef;
+}
+
 .table-row-cell.overdue-row {
     -fx-background-color: #fdecee;
 }
