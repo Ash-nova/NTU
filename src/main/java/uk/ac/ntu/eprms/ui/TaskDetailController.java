@@ -4,6 +4,7 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
@@ -26,6 +27,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import uk.ac.ntu.eprms.domain.BugTask;
 import uk.ac.ntu.eprms.domain.FeatureTask;
@@ -64,15 +66,20 @@ public final class TaskDetailController {
     private final ComboBox<String> sortOrder = new ComboBox<>();
     private final Label empty = new Label("Select a project, or add a task to this one.");
     private final VBox overview = new VBox(8);
+    private final Button panelToggle = new Button("<");
     private final Label overviewTitle = new Label();
+    private final Label overviewStatus = new Label();
     private final Label overviewDescription = new Label();
+    private final Label overviewMeta = new Label();
     private final Label statTotal = new Label();
     private final Label statDone = new Label();
     private final Label statProgress = new Label();
     private final Label statOverdue = new Label();
     private final Label completionLabel = new Label();
     private final ProgressBar completionBar = new ProgressBar(0);
+    private final HBox statsRow = new HBox(10);
     private final BorderPane root = new BorderPane();
+    private Runnable panelCollapseHandler = () -> { };
 
     public TaskDetailController(Workspace workspace) {
         this.workspace = workspace;
@@ -81,6 +88,25 @@ public final class TaskDetailController {
 
     public Parent getRoot() {
         return root;
+    }
+
+    /**
+     * Registers the action for collapsing or expanding the project list panel.
+     *
+     * @param handler called when the overview toggle is pressed
+     */
+    public void setPanelCollapseHandler(Runnable handler) {
+        this.panelCollapseHandler = handler == null ? () -> { } : handler;
+    }
+
+    /**
+     * Updates the toggle caption after the project list is shown or hidden.
+     *
+     * @param collapsed true when the project list is hidden
+     */
+    public void setPanelCollapsed(boolean collapsed) {
+        panelToggle.setText(collapsed ? ">" : "<");
+        panelToggle.setTooltip(new Tooltip(collapsed ? "Show projects" : "Hide projects"));
     }
 
     /**
@@ -154,9 +180,18 @@ public final class TaskDetailController {
         empty.getStyleClass().add("hint");
         empty.setPadding(new Insets(8, 0, 0, 0));
 
+        statsRow.getChildren().setAll(
+                metricBox("Total tasks", statTotal, "metric-total"),
+                metricBox("Completed", statDone, "metric-done"),
+                metricBox("In progress", statProgress, "metric-progress"),
+                metricBox("Overdue", statOverdue, "metric-overdue"));
+        statsRow.getStyleClass().add("overview-stats");
+        statsRow.setVisible(false);
+        statsRow.setManaged(false);
+
         Label tasksHeading = new Label("Tasks");
         tasksHeading.getStyleClass().add("subsection-title");
-        VBox top = new VBox(12, overview, tasksHeading, filters, actions);
+        VBox top = new VBox(12, overview, tasksHeading, filters, actions, statsRow);
         root.setTop(top);
         root.setCenter(table);
         root.setBottom(empty);
@@ -164,33 +199,38 @@ public final class TaskDetailController {
     }
 
     private void buildOverview() {
+        panelToggle.getStyleClass().add("panel-toggle");
+        panelToggle.setOnAction(event -> panelCollapseHandler.run());
+        setPanelCollapsed(false);
+
         overviewTitle.getStyleClass().add("overview-title");
         overviewDescription.getStyleClass().add("overview-description");
         overviewDescription.setWrapText(true);
+        overviewMeta.getStyleClass().add("overview-meta");
         completionBar.setMaxWidth(Double.MAX_VALUE);
         completionBar.getStyleClass().add("overview-progress");
         completionLabel.getStyleClass().add("hint");
 
-        HBox stats = new HBox(10,
-                metricBox("Total", statTotal),
-                metricBox("Completed", statDone),
-                metricBox("In progress", statProgress),
-                metricBox("Overdue", statOverdue));
-        stats.getStyleClass().add("overview-stats");
+        HBox titleRow = new HBox(10, overviewTitle, overviewStatus);
+        titleRow.setAlignment(Pos.CENTER_LEFT);
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        HBox header = new HBox(10, panelToggle, titleRow, spacer);
+        header.setAlignment(Pos.CENTER_LEFT);
 
         VBox completion = new VBox(4, completionLabel, completionBar);
-        overview.getChildren().setAll(overviewTitle, overviewDescription, stats, completion);
+        overview.getChildren().setAll(header, overviewDescription, overviewMeta, completion);
         overview.getStyleClass().add("project-overview");
         overview.setVisible(false);
         overview.setManaged(false);
     }
 
-    private static VBox metricBox(String caption, Label value) {
+    private static VBox metricBox(String caption, Label value, String style) {
         Label captionLabel = new Label(caption);
         captionLabel.getStyleClass().add("metric-caption");
         value.getStyleClass().add("metric-value");
         VBox box = new VBox(2, captionLabel, value);
-        box.getStyleClass().add("metric-box");
+        box.getStyleClass().addAll("metric-box", style);
         HBox.setHgrow(box, Priority.ALWAYS);
         return box;
     }
@@ -199,21 +239,35 @@ public final class TaskDetailController {
         if (project == null) {
             overview.setVisible(false);
             overview.setManaged(false);
+            statsRow.setVisible(false);
+            statsRow.setManaged(false);
             return;
         }
         overview.setVisible(true);
         overview.setManaged(true);
+        statsRow.setVisible(true);
+        statsRow.setManaged(true);
         overviewTitle.setText(project.getName());
+
+        boolean active = ProjectListController.isActive(project);
+        overviewStatus.setText(active ? "Active" : "Inactive");
+        overviewStatus.getStyleClass().setAll(active ? "badge-active" : "badge-inactive");
+
         String description = project.getDescription();
         if (description == null || description.isBlank()) {
             overviewDescription.setText("No description for this project.");
-            overviewDescription.getStyleClass().add("hint");
+            if (!overviewDescription.getStyleClass().contains("hint")) {
+                overviewDescription.getStyleClass().add("hint");
+            }
         } else {
             overviewDescription.setText(description);
             overviewDescription.getStyleClass().remove("hint");
         }
 
         List<Task> tasks = project.getTasks();
+        overviewMeta.setText("Created: " + DATES.format(dummyCreatedDate(project))
+                + "   ·   Total tasks: " + tasks.size());
+
         long done = tasks.stream().filter(task -> task.getStatus() == TaskStatus.DONE).count();
         long inProgress = tasks.stream().filter(task -> task.getStatus() == TaskStatus.IN_PROGRESS).count();
         long overdue = workspace.statistics.overdueTasks(tasks).size();
@@ -223,17 +277,28 @@ public final class TaskDetailController {
         statDone.setText(Long.toString(done));
         statProgress.setText(Long.toString(inProgress));
         statOverdue.setText(Long.toString(overdue));
-        if (overdue > 0) {
-            if (!statOverdue.getStyleClass().contains("danger")) {
-                statOverdue.getStyleClass().add("danger");
-            }
-        } else {
-            statOverdue.getStyleClass().remove("danger");
-        }
         completionLabel.setText(tasks.isEmpty()
                 ? "Completion: no tasks yet"
-                : "Completion: " + Math.round(percent) + "%  (" + done + "/" + tasks.size() + " done)");
+                : "Completion: " + Math.round(percent) + "%");
         completionBar.setProgress(percent / 100.0);
+    }
+
+    /**
+     * Display-only created date: earliest task due date, else a stable date from the project id.
+     */
+    private static LocalDate dummyCreatedDate(Project project) {
+        LocalDate earliest = null;
+        for (Task task : project.getTasks()) {
+            LocalDate due = task.getDueDate();
+            if (due != null && (earliest == null || due.isBefore(earliest))) {
+                earliest = due;
+            }
+        }
+        if (earliest != null) {
+            return earliest;
+        }
+        int dayOffset = Math.floorMod(project.getId().hashCode(), 60);
+        return LocalDate.of(2026, 11, 1).plusDays(dayOffset);
     }
 
     private void configureTable() {
@@ -243,7 +308,7 @@ public final class TaskDetailController {
         table.getColumns().add(priorityColumn());
         table.getColumns().add(column("Due", task -> task.getDueDate() == null ? "" : DATES.format(task.getDueDate())));
         table.getColumns().add(statusColumn());
-        table.getColumns().add(column("Assignee", this::assigneeName));
+        table.getColumns().add(assigneeColumn());
         table.getColumns().add(column("Depends on", this::dependencySummary));
         table.setRowFactory(view -> new TableRow<>() {
             @Override
@@ -397,12 +462,14 @@ public final class TaskDetailController {
                     .findFirst()
                     .ifPresent(task -> table.getSelectionModel().select(task));
         }
-        if (project.getTasks().isEmpty()) {
+        int total = project.getTasks().size();
+        if (total == 0) {
             empty.setText("This project has no tasks yet.");
         } else if (tasks.isEmpty()) {
             empty.setText("No tasks match the current filters.");
         } else {
-            empty.setText(tasks.size() + " task(s) shown. Overdue rows are highlighted.");
+            empty.setText("Showing " + tasks.size() + " of " + total + " tasks"
+                    + (tasks.stream().anyMatch(Task::isOverdue) ? ". Overdue rows are highlighted." : "."));
         }
     }
 
@@ -436,9 +503,50 @@ public final class TaskDetailController {
         return null;
     }
 
+    private TableColumn<Task, String> assigneeColumn() {
+        TableColumn<Task, String> column = new TableColumn<>("Assignee");
+        column.setCellValueFactory(data -> new SimpleStringProperty(assigneeName(data.getValue())));
+        column.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean emptyCell) {
+                super.updateItem(item, emptyCell);
+                if (emptyCell || item == null) {
+                    setText(null);
+                    setGraphic(null);
+                    return;
+                }
+                if ("Unassigned".equals(item)) {
+                    setText("Unassigned");
+                    setGraphic(null);
+                    return;
+                }
+                Label avatar = new Label(initials(item));
+                avatar.getStyleClass().add("assignee-avatar");
+                avatar.setTooltip(new Tooltip(item));
+                Label name = new Label(item);
+                HBox row = new HBox(8, avatar, name);
+                row.setAlignment(Pos.CENTER_LEFT);
+                setGraphic(row);
+                setText(null);
+            }
+        });
+        return column;
+    }
+
     private String assigneeName(Task task) {
         TeamMember member = workspace.eprms.findMember(task.getAssigneeId());
         return member == null ? "Unassigned" : member.getName();
+    }
+
+    private static String initials(String name) {
+        String[] parts = name.trim().split("\\s+");
+        if (parts.length == 0 || parts[0].isEmpty()) {
+            return "?";
+        }
+        if (parts.length == 1) {
+            return parts[0].substring(0, Math.min(2, parts[0].length())).toUpperCase();
+        }
+        return ("" + parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
     }
 
     private String dependencySummary(Task task) {
