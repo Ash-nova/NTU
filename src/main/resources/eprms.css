@@ -470,6 +470,90 @@
     -fx-background-color: #fff8ef;
 }
 
+.stats-scroll {
+    -fx-background-color: transparent;
+}
+
+.stats-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.stats-section-card {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-padding: 12;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 8;
+}
+
+.stats-project-name {
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2a37;
+}
+
+.insight-card {
+    -fx-background-color: white;
+    -fx-border-color: #e2e8f0;
+}
+
+.insight-value {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2a37;
+}
+
+.status-pie {
+    -fx-padding: 4;
+}
+
+.project-progress {
+    -fx-pref-height: 10;
+    -fx-min-height: 10;
+    -fx-max-height: 10;
+}
+
+.progress-complete {
+    -fx-accent: #2a9d8f;
+}
+
+.progress-good {
+    -fx-accent: #3d5a80;
+}
+
+.progress-mid {
+    -fx-accent: #c27a2e;
+}
+
+.progress-low, .progress-empty {
+    -fx-accent: #94a3b8;
+}
+
+.workload-stack {
+    -fx-alignment: CENTER_LEFT;
+    -fx-pref-height: 12;
+}
+
+.workload-segment {
+    -fx-background-radius: 4;
+}
+
+.workload-done {
+    -fx-background-color: #2a9d8f;
+}
+
+.workload-progress {
+    -fx-background-color: #c27a2e;
+}
+
+.workload-todo {
+    -fx-background-color: #94a3b8;
+}
+
+.workload-empty {
+    -fx-background-color: #e2e8f0;
+    -fx-background-radius: 4;
+}
+
 .table-row-cell.overdue-row {
     -fx-background-color: #fdecee;
 }
