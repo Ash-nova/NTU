@@ -37,6 +37,8 @@ public final class NextTasksController {
     private final RadioButton byPriority = new RadioButton("By priority");
     private final RadioButton byDependency = new RadioButton("By dependency order");
     private final VBox root = new VBox(10);
+    /** True while rebuilding the project combo so setValue does not re-enter refresh. */
+    private boolean updatingFilter;
 
     public NextTasksController(Workspace workspace) {
         this.workspace = workspace;
@@ -44,9 +46,17 @@ public final class NextTasksController {
         byPriority.setToggleGroup(group);
         byDependency.setToggleGroup(group);
         byDate.setSelected(true);
-        group.selectedToggleProperty().addListener((obs, old, value) -> refresh());
+        group.selectedToggleProperty().addListener((obs, old, value) -> {
+            if (!updatingFilter) {
+                reloadList();
+            }
+        });
         projectFilter.setPrefWidth(180);
-        projectFilter.setOnAction(event -> refresh());
+        projectFilter.setOnAction(event -> {
+            if (!updatingFilter) {
+                reloadList();
+            }
+        });
 
         Label heading = new Label("What to do next");
         heading.getStyleClass().add("section-title");
@@ -83,6 +93,10 @@ public final class NextTasksController {
 
     public void refresh() {
         refreshProjectFilter();
+        reloadList();
+    }
+
+    private void reloadList() {
         List<Task> scoped = tasksForSelectedProject();
         list.getItems().clear();
         if (byDependency.isSelected()) {
@@ -98,16 +112,21 @@ public final class NextTasksController {
     }
 
     private void refreshProjectFilter() {
-        String previous = projectFilter.getValue();
-        projectFilter.getItems().clear();
-        projectFilter.getItems().add("All projects");
-        for (Project project : workspace.projects) {
-            projectFilter.getItems().add(project.getName());
-        }
-        if (previous != null && projectFilter.getItems().contains(previous)) {
-            projectFilter.setValue(previous);
-        } else {
-            projectFilter.setValue("All projects");
+        updatingFilter = true;
+        try {
+            String previous = projectFilter.getValue();
+            projectFilter.getItems().clear();
+            projectFilter.getItems().add("All projects");
+            for (Project project : workspace.projects) {
+                projectFilter.getItems().add(project.getName());
+            }
+            if (previous != null && projectFilter.getItems().contains(previous)) {
+                projectFilter.setValue(previous);
+            } else {
+                projectFilter.setValue("All projects");
+            }
+        } finally {
+            updatingFilter = false;
         }
     }
 
