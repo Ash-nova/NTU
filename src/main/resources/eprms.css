@@ -422,6 +422,34 @@
     -fx-text-fill: #9b2335;
 }
 
+.type-feature {
+    -fx-background-color: #e8eef5;
+    -fx-text-fill: #3d5a80;
+    -fx-padding: 2 8 2 8;
+    -fx-background-radius: 8;
+}
+
+.type-bug {
+    -fx-background-color: #fdecee;
+    -fx-text-fill: #9b2335;
+    -fx-padding: 2 8 2 8;
+    -fx-background-radius: 8;
+}
+
+.overdue-mark {
+    -fx-background-color: #9b2335;
+    -fx-text-fill: white;
+    -fx-background-radius: 8;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 1 5 1 5;
+}
+
+.overdue-due {
+    -fx-text-fill: #9b2335;
+    -fx-font-weight: bold;
+}
+
 .priority-high {
     -fx-background-color: #f4c7c3;
     -fx-text-fill: #7a1f1f;
