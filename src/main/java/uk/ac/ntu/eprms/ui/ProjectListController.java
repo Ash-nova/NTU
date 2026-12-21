@@ -1,6 +1,8 @@
 package uk.ac.ntu.eprms.ui;
 
+import javafx.collections.transformation.FilteredList;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
@@ -8,14 +10,20 @@ import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
+import javafx.scene.control.MenuButton;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import uk.ac.ntu.eprms.domain.Project;
+import uk.ac.ntu.eprms.domain.Task;
+import uk.ac.ntu.eprms.domain.TaskStatus;
 
+import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -25,12 +33,19 @@ public final class ProjectListController {
 
     private final Workspace workspace;
     private final ListView<Project> projects = new ListView<>();
+    private final FilteredList<Project> filteredProjects;
     private final TaskDetailController tasks;
     private final BorderPane root = new BorderPane();
+    private final VBox side = new VBox(10);
+    private final Label countBadge = new Label();
+    private final TextField projectSearch = new TextField();
+    private boolean panelCollapsed;
 
     public ProjectListController(Workspace workspace) {
         this.workspace = workspace;
+        this.filteredProjects = new FilteredList<>(workspace.projects, project -> true);
         this.tasks = new TaskDetailController(workspace);
+        this.tasks.setPanelCollapseHandler(this::togglePanel);
         build();
     }
 
@@ -41,13 +56,14 @@ public final class ProjectListController {
     public void refresh() {
         UUID selectedId = projects.getSelectionModel().getSelectedItem() == null
                 ? null : projects.getSelectionModel().getSelectedItem().getId();
-        projects.setItems(workspace.projects);
+        applyProjectFilter();
+        updateCountBadge();
         if (selectedId != null) {
-            workspace.projects.stream()
+            filteredProjects.stream()
                     .filter(project -> project.getId().equals(selectedId))
                     .findFirst()
                     .ifPresent(project -> projects.getSelectionModel().select(project));
-        } else if (!workspace.projects.isEmpty() && projects.getSelectionModel().getSelectedItem() == null) {
+        } else if (!filteredProjects.isEmpty() && projects.getSelectionModel().getSelectedItem() == null) {
             projects.getSelectionModel().selectFirst();
         }
         tasks.show(projects.getSelectionModel().getSelectedItem());
@@ -65,11 +81,16 @@ public final class ProjectListController {
         workspace.projects.stream()
                 .filter(project -> project.getId().equals(projectId))
                 .findFirst()
-                .ifPresent(project -> projects.getSelectionModel().select(project));
+                .ifPresent(project -> {
+                    projects.getSelectionModel().select(project);
+                    if (panelCollapsed) {
+                        togglePanel();
+                    }
+                });
     }
 
     private void build() {
-        projects.setItems(workspace.projects);
+        projects.setItems(filteredProjects);
         projects.getStyleClass().add("project-list");
         projects.setCellFactory(list -> new ListCell<>() {
             @Override
@@ -81,12 +102,23 @@ public final class ProjectListController {
                     return;
                 }
                 int count = project.getTasks().size();
+                Label icon = new Label("▤");
+                icon.getStyleClass().add("project-card-icon");
+
                 Label name = new Label(project.getName());
                 name.getStyleClass().add("project-list-name");
                 Label meta = new Label(count + (count == 1 ? " task" : " tasks"));
                 meta.getStyleClass().add("project-list-meta");
-                VBox box = new VBox(2, name, meta);
-                setGraphic(box);
+
+                Label status = new Label(isActive(project) ? "Active" : "Inactive");
+                status.getStyleClass().add(isActive(project) ? "badge-active" : "badge-inactive");
+
+                HBox titleRow = new HBox(8, name, status);
+                titleRow.setAlignment(Pos.CENTER_LEFT);
+                VBox text = new VBox(2, titleRow, meta);
+                HBox card = new HBox(10, icon, text);
+                card.setAlignment(Pos.CENTER_LEFT);
+                setGraphic(card);
                 setText(null);
             }
         });
@@ -99,30 +131,85 @@ public final class ProjectListController {
             }
         });
 
-        Button add = new Button("New");
-        Button edit = new Button("Edit");
-        Button delete = new Button("Delete");
-        edit.disableProperty().bind(projects.getSelectionModel().selectedItemProperty().isNull());
-        delete.disableProperty().bind(projects.getSelectionModel().selectedItemProperty().isNull());
+        projectSearch.setPromptText("Search projects…");
+        projectSearch.getStyleClass().add("project-search");
+        projectSearch.textProperty().addListener((obs, old, value) -> {
+            applyProjectFilter();
+            updateCountBadge();
+        });
+
+        Button add = new Button("+ New Project");
+        add.getStyleClass().add("primary-button");
+        add.setMaxWidth(Double.MAX_VALUE);
         add.setOnAction(event -> editProject(null));
-        edit.setOnAction(event -> editProject(projects.getSelectionModel().getSelectedItem()));
-        delete.setOnAction(event -> deleteSelected());
+
+        MenuItem editItem = new MenuItem("Edit project");
+        MenuItem deleteItem = new MenuItem("Delete project");
+        editItem.setOnAction(event -> editProject(projects.getSelectionModel().getSelectedItem()));
+        deleteItem.setOnAction(event -> deleteSelected());
+        MenuButton more = new MenuButton("⋯");
+        more.getStyleClass().add("icon-menu-button");
+        more.getItems().addAll(editItem, deleteItem);
+        more.disableProperty().bind(projects.getSelectionModel().selectedItemProperty().isNull());
 
         Label heading = new Label("Projects");
         heading.getStyleClass().add("section-title");
-        HBox buttons = new HBox(8, add, edit, delete);
-        buttons.getStyleClass().add("project-list-actions");
-        VBox side = new VBox(10, heading, projects, buttons);
+        countBadge.getStyleClass().add("count-badge");
+        updateCountBadge();
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        HBox header = new HBox(8, heading, spacer, countBadge);
+        header.setAlignment(Pos.CENTER_LEFT);
+
+        HBox actions = new HBox(8, add, more);
+        actions.getStyleClass().add("project-list-actions");
+        HBox.setHgrow(add, Priority.ALWAYS);
+
+        side.getChildren().setAll(header, projectSearch, projects, actions);
         side.getStyleClass().add("project-panel");
-        side.setPrefWidth(210);
-        side.setMinWidth(190);
-        side.setMaxWidth(230);
+        side.setPrefWidth(230);
+        side.setMinWidth(210);
+        side.setMaxWidth(260);
         VBox.setVgrow(projects, Priority.ALWAYS);
 
         root.setLeft(side);
         root.setCenter(tasks.getRoot());
         root.getStyleClass().add("content");
         BorderPane.setMargin(side, new Insets(0, 14, 0, 0));
+        tasks.setPanelCollapsed(false);
+    }
+
+    private void togglePanel() {
+        panelCollapsed = !panelCollapsed;
+        side.setVisible(!panelCollapsed);
+        side.setManaged(!panelCollapsed);
+        if (panelCollapsed) {
+            BorderPane.setMargin(side, Insets.EMPTY);
+        } else {
+            BorderPane.setMargin(side, new Insets(0, 14, 0, 0));
+        }
+        tasks.setPanelCollapsed(panelCollapsed);
+    }
+
+    private void applyProjectFilter() {
+        String query = projectSearch.getText() == null
+                ? "" : projectSearch.getText().trim().toLowerCase(Locale.ROOT);
+        filteredProjects.setPredicate(project -> query.isEmpty()
+                || project.getName().toLowerCase(Locale.ROOT).contains(query));
+    }
+
+    private void updateCountBadge() {
+        int count = filteredProjects.size();
+        countBadge.setText(count + (count == 1 ? " project" : " projects"));
+    }
+
+    static boolean isActive(Project project) {
+        for (Task task : project.getTasks()) {
+            if (task.getStatus() != TaskStatus.DONE) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void deleteSelected() {
