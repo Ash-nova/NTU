@@ -6,8 +6,8 @@
 
 .sidebar {
     -fx-background-color: #1f2a37;
-    -fx-padding: 18 12 18 12;
-    -fx-spacing: 8;
+    -fx-padding: 16 10 16 10;
+    -fx-spacing: 6;
 }
 
 .brand {
@@ -18,20 +18,31 @@
 
 .sidebar-tag {
     -fx-text-fill: #9aabbd;
-    -fx-padding: 0 0 12 0;
+    -fx-padding: 0 0 10 0;
 }
 
 .nav-button {
     -fx-background-color: transparent;
     -fx-text-fill: #d5dde6;
     -fx-alignment: CENTER_LEFT;
-    -fx-padding: 8 12 8 12;
+    -fx-padding: 8 10 8 10;
     -fx-background-radius: 6;
     -fx-cursor: hand;
+    -fx-graphic-text-gap: 10;
+}
+
+.nav-icon {
+    -fx-text-fill: #9aabbd;
+    -fx-font-size: 13px;
+    -fx-min-width: 14;
 }
 
 .nav-button:hover {
     -fx-background-color: #2c3b4e;
+}
+
+.nav-button:hover .nav-icon {
+    -fx-text-fill: #e2e8f0;
 }
 
 .nav-selected {
@@ -39,9 +50,13 @@
     -fx-text-fill: white;
 }
 
+.nav-selected .nav-icon {
+    -fx-text-fill: white;
+}
+
 .content {
     -fx-background-color: #f4f6f8;
-    -fx-padding: 16;
+    -fx-padding: 14;
 }
 
 .section-title {
@@ -50,9 +65,21 @@
     -fx-text-fill: #1f2a37;
 }
 
+.subsection-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2a37;
+}
+
 .toolbar {
     -fx-alignment: CENTER_LEFT;
     -fx-spacing: 8;
+}
+
+.filter-bar {
+    -fx-hgap: 8;
+    -fx-vgap: 8;
+    -fx-padding: 0;
 }
 
 .hint {
@@ -73,6 +100,95 @@
     -fx-background-color: #e6ebf0;
     -fx-text-fill: #334155;
     -fx-alignment: CENTER_LEFT;
+}
+
+.project-panel {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-padding: 12;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 8;
+}
+
+.project-list {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.project-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 8 10 8 10;
+    -fx-background-radius: 6;
+}
+
+.project-list .list-cell:filled:selected,
+.project-list .list-cell:filled:selected:hover {
+    -fx-background-color: #e8eef5;
+}
+
+.project-list .list-cell:filled:hover {
+    -fx-background-color: #f1f5f9;
+}
+
+.project-list-name {
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2a37;
+}
+
+.project-list-meta {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 11px;
+}
+
+.project-list-actions {
+    -fx-padding: 4 0 0 0;
+}
+
+.project-overview {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-padding: 14;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 8;
+    -fx-spacing: 10;
+}
+
+.overview-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2a37;
+}
+
+.overview-description {
+    -fx-text-fill: #475569;
+}
+
+.overview-stats {
+    -fx-spacing: 10;
+}
+
+.metric-box {
+    -fx-background-color: #f8fafc;
+    -fx-background-radius: 6;
+    -fx-padding: 10 12 10 12;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 6;
+}
+
+.metric-caption {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 11px;
+}
+
+.metric-value {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2a37;
+}
+
+.overview-progress {
+    -fx-accent: #3d5a80;
 }
 
 .table-row-cell.overdue-row {

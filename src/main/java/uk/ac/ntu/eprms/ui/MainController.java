@@ -22,11 +22,11 @@ public final class MainController {
     private final StatisticsController statistics;
     private final NextTasksController nextTasks;
     private final BorderPane root = new BorderPane();
-    private final Button projectsButton = navButton("Projects");
-    private final Button teamButton = navButton("Team");
-    private final Button searchButton = navButton("Search");
-    private final Button statisticsButton = navButton("Statistics");
-    private final Button nextButton = navButton("Next tasks");
+    private final Button projectsButton = navButton("▣", "Projects");
+    private final Button teamButton = navButton("☰", "Team");
+    private final Button searchButton = navButton("⌕", "Search");
+    private final Button statisticsButton = navButton("▦", "Statistics");
+    private final Button nextButton = navButton("▸", "Next tasks");
 
     public MainController(Workspace workspace) {
         this.workspace = workspace;
@@ -58,10 +58,12 @@ public final class MainController {
         statisticsButton.setOnAction(event -> show(statistics.getRoot(), statisticsButton, statistics::refresh));
         nextButton.setOnAction(event -> show(nextTasks.getRoot(), nextButton, nextTasks::refresh));
 
-        VBox side = new VBox(8, brand, tag, projectsButton, teamButton, searchButton,
+        VBox side = new VBox(6, brand, tag, projectsButton, teamButton, searchButton,
                 nextButton, statisticsButton);
         side.getStyleClass().add("sidebar");
-        side.setPrefWidth(190);
+        side.setPrefWidth(158);
+        side.setMinWidth(158);
+        side.setMaxWidth(158);
 
         Label status = new Label();
         status.textProperty().bind(workspace.status);
@@ -117,10 +119,14 @@ public final class MainController {
         }
     }
 
-    private static Button navButton(String text) {
+    private static Button navButton(String icon, String text) {
+        Label mark = new Label(icon);
+        mark.getStyleClass().add("nav-icon");
         Button button = new Button(text);
+        button.setGraphic(mark);
         button.getStyleClass().add("nav-button");
         button.setMaxWidth(Double.MAX_VALUE);
+        button.setAlignment(Pos.CENTER_LEFT);
         return button;
     }
 }
