@@ -114,7 +114,7 @@ public final class StatisticsController {
 
         HBox insights = new HBox(10,
                 insightCard("Overall completion", overallInsight),
-                insightCard("Most active member", activeInsight),
+                insightCard("Most open workload", activeInsight),
                 insightCard("Highest completion", topProjectInsight),
                 insightCard("Blocked tasks", blockedInsight));
         insights.getStyleClass().add("overview-stats");
@@ -194,9 +194,10 @@ public final class StatisticsController {
 
         overdueTable.getColumns().setAll(title, project, assignee, due);
         overdueTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
-        overdueTable.setFixedCellSize(32);
-        overdueTable.setPrefHeight(160);
-        overdueTable.setPlaceholder(new Label("No overdue tasks."));
+        overdueTable.setFixedCellSize(36);
+        overdueTable.setMinHeight(160);
+        overdueTable.setPrefHeight(200);
+        overdueTable.setPlaceholder(new Label("No overdue tasks. Double-click a row to open its project."));
         overdueTable.setRowFactory(view -> {
             TableRow<OverdueRow> row = new TableRow<>() {
                 @Override
@@ -352,7 +353,8 @@ public final class StatisticsController {
             rows.add(new OverdueRow(project, task, assigneeName(task)));
         }
         overdueTable.getItems().setAll(rows);
-        overdueTable.setPrefHeight(Math.min(220, 48 + rows.size() * 32.0));
+        double needed = 56 + Math.max(1, rows.size()) * 36.0;
+        overdueTable.setPrefHeight(Math.max(160, Math.min(280, needed)));
     }
 
     private void rebuildTeamBars(List<Task> tasks) {
@@ -449,7 +451,8 @@ public final class StatisticsController {
         if (best == null || bestCount <= 0) {
             return "—";
         }
-        return best.getName() + " (" + bestCount + ")";
+        return best.getName() + " (" + bestCount
+                + (bestCount == 1 ? " open task)" : " open tasks)");
     }
 
     private String highestCompletionName(List<Project> projects) {
